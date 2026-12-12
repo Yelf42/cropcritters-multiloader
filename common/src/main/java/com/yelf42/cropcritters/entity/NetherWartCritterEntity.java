@@ -1,6 +1,8 @@
 package com.yelf42.cropcritters.entity;
 
 import com.mojang.datafixers.util.Pair;
+import com.yelf42.cropcritters.entity.goals.HarrowTargetWorkGoal;
+import com.yelf42.cropcritters.entity.goals.NetherWartTargetWorkGoal;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
@@ -56,6 +58,13 @@ public class NetherWartCritterEntity extends AbstractCropCritterEntity {
         super(entityType, world);
     }
 
+    @Override
+    protected void registerGoals() {
+        super.registerGoals();
+        this.targetWorkGoal = new NetherWartTargetWorkGoal(this);
+        this.goalSelector.addGoal(8, this.targetWorkGoal);
+    }
+
     public static AttributeSupplier.Builder createAttributes() {
         return Mob.createMobAttributes()
                 .add(Attributes.MAX_HEALTH, 6)
@@ -69,38 +78,6 @@ public class NetherWartCritterEntity extends AbstractCropCritterEntity {
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         super.defineSynchedData(builder);
         builder.define(LIFESPAN, 1200);
-    }
-
-    @Override
-    protected Predicate<BlockState> getTargetBlockFilter() {
-        return (blockState -> blockState.is(Blocks.SOUL_SOIL)
-                                        || blockState.is((Blocks.SOUL_SAND))
-                                        || blockState.is(ModBlocks.SOUL_FARMLAND)
-                                        || blockState.is(Blocks.BLACKSTONE));
-    }
-
-    @Override
-    public boolean isAttractive(BlockPos pos) {
-        BlockState target = this.level().getBlockState(pos);
-        BlockState above = this.level().getBlockState(pos.above());
-        return this.getTargetBlockFilter().test(target) && (above.isAir() || (above.getBlock() instanceof VegetationBlock && !above.hasProperty(DoublePlantBlock.HALF) && !(above.getBlock() instanceof NetherWartBlock)));
-    }
-
-    @Override
-    protected  int getTargetOffset() {return 1;}
-
-    @Override
-    public void completeTargetGoal() {
-        if (this.targetPos == null) return;
-        BlockState target = this.level().getBlockState(this.targetPos);
-        if (target.is(Blocks.SOUL_SAND) || target.is(Blocks.SOUL_SOIL) || target.is(ModBlocks.SOUL_FARMLAND)) {
-            this.playSound(SoundEvents.SOUL_SAND_PLACE, 1.0F, 1.0F);
-            this.level().setBlock(this.targetPos.above(), Blocks.NETHER_WART.defaultBlockState(), Block.UPDATE_ALL_IMMEDIATE);
-            ((ServerLevel)this.level()).sendParticles(ModParticles.SOUL_GLINT, this.targetPos.getX() + 0.5, this.targetPos.getY() + 1.0, this.targetPos.getZ() + 0.5, 10, 0.5, 0.5, 0.5, 0.0);
-            this.discard();
-        } else {
-            explode();
-        }
     }
 
     @Override
@@ -119,7 +96,7 @@ public class NetherWartCritterEntity extends AbstractCropCritterEntity {
     }
 
     @Override
-    protected boolean canWork() {
+    public boolean canWork() {
         return !this.isTrusting();
     }
 
@@ -148,7 +125,7 @@ public class NetherWartCritterEntity extends AbstractCropCritterEntity {
         }
     }
 
-    private void explode() {
+    public void explode() {
         if (this.level() instanceof ServerLevel serverWorld) {
             Vec3 p = this.position();
             serverWorld.explode(this, Explosion.getDefaultDamageSource(this.level(), this), BURST, p.x, p.y, p.z, 1.5F, false, Level.ExplosionInteraction.MOB);

@@ -1,5 +1,8 @@
 package com.yelf42.cropcritters.mixin;
 
+import com.yelf42.cropcritters.CropCritters;
+import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.level.block.CropBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BlockItem;
@@ -18,20 +21,16 @@ import com.yelf42.cropcritters.events.ModEventHandlers;
 @Mixin(BlockItem.class)
 public abstract class BlockItemMixin {
 
-    @Inject(method = "useOn", at = @At("HEAD"), cancellable = true)
-    private void onStrangleFernSporesUseOnBlock(UseOnContext context, CallbackInfoReturnable<InteractionResult> cir) {
-        Level world = context.getLevel();
-        if (world.isClientSide()) return;
+    @Inject(method = "canPlace", at = @At("HEAD"), cancellable = true)
+    private void canPlaceCrop(BlockPlaceContext context, BlockState stateForPlacement, CallbackInfoReturnable<Boolean> cir) {
+        if (!CropCritters.CONFIG.strictCropPlacement) return;
 
-        Player player = context.getPlayer();
-        if (player == null) return;
+        BlockItem self = (BlockItem) (Object) this;
+        if (!(self.getBlock() instanceof CropBlock cropBlock)) return;
 
-        ItemStack stack = player.getItemInHand(context.getHand());
-        BlockPos pos = context.getClickedPos();
-        BlockState state = world.getBlockState(pos);
+        BlockPos soilPos = context.getClickedPos().below();
+        BlockState soilCheck = context.getLevel().getBlockState(soilPos);
 
-        if (stack.is(ModBlocks.STRANGLE_FERN.asItem()) && ModEventHandlers.handleStrangleFernPlanting(player, world, stack, pos, state)) {
-            cir.setReturnValue(InteractionResult.SUCCESS);
-        }
+        cir.setReturnValue(((CropBlockAccessor) cropBlock).invokeMayPlaceOn(soilCheck, context.getLevel(), soilPos));
     }
 }

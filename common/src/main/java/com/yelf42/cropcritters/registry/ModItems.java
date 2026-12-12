@@ -50,6 +50,9 @@ public class ModItems {
     public static final Item TORCHFLOWER_CRITTER_SPAWN_EGG = registerSpawnEgg("torchflower_critter_spawn_egg", ModEntities.TORCHFLOWER_CRITTER);
     public static final Item PITCHER_CRITTER_SPAWN_EGG = registerSpawnEgg("pitcher_critter_spawn_egg", ModEntities.PITCHER_CRITTER);
     public static final Item COCOA_CRITTER_SPAWN_EGG = registerSpawnEgg("cocoa_critter_spawn_egg", ModEntities.COCOA_CRITTER);
+    public static final Item GLOW_BERRY_CRITTER_SPAWN_EGG = registerSpawnEgg("glow_berry_critter_spawn_egg", ModEntities.GLOW_BERRY_CRITTER);
+    public static final Item SWEET_BERRY_CRITTER_SPAWN_EGG = registerSpawnEgg("sweet_berry_critter_spawn_egg", ModEntities.SWEET_BERRY_CRITTER);
+
 
     private static ResourceKey<Item> vanillaItemId(String name) {
         return ResourceKey.create(Registries.ITEM, CropCritters.identifier(name));

@@ -30,6 +30,8 @@ public class ModParticles {
 
     public static final SimpleParticleType SOUL_GLINT = registerSimple("soul_glint_particle");
 
+    public static final SimpleParticleType GLOW_BERRY_GLOW = registerSimple("glow_berry_glow_particle");
+
     public static final SimpleParticleType SOUL_GLINT_PLUME = registerSimple("soul_glint_plume_particle");
 
     private static SimpleParticleType registerSimple(String name) {

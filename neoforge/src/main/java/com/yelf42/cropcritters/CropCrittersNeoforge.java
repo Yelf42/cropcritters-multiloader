@@ -31,6 +31,8 @@ public class CropCrittersNeoforge {
 
     public CropCrittersNeoforge(IEventBus eventBus, Dist dist) {
 
+        CropCritters.init();
+
         CropCrittersNeoforge.eventBus = eventBus;
 
         bind(Registries.PARTICLE_TYPE, ModParticles::register);
@@ -70,8 +72,6 @@ public class CropCrittersNeoforge {
 
         NeoForge.EVENT_BUS.addListener(this::registerOnReloadMappings);
 
-        CropCritters.init();
-
     }
 
     public static <T> void bind(ResourceKey<Registry<T>> registry, Consumer<BiConsumer<T, Identifier>> source) {
@@ -98,6 +98,8 @@ public class CropCrittersNeoforge {
         event.put(ModEntities.TORCHFLOWER_CRITTER, TorchflowerCritterEntity.createAttributes().build());
         event.put(ModEntities.PITCHER_CRITTER, PitcherCritterEntity.createAttributes().build());
         event.put(ModEntities.COCOA_CRITTER, CocoaCritterEntity.createAttributes().build());
+        event.put(ModEntities.GLOW_BERRY_CRITTER, GlowBerryCritterEntity.createAttributes().build());
+        event.put(ModEntities.SWEET_BERRY_CRITTER, SweetBerryCritterEntity.createAttributes().build());
     }
 
     public void registerPayloadHandlers(RegisterPayloadHandlersEvent event) {
@@ -118,8 +120,7 @@ public class CropCrittersNeoforge {
 
     public void registerOnReloadMappings(AddServerReloadListenersEvent event) {
         event.addListener(CropCritters.identifier("block_mappings/carrot_tilling"), TillingBlockMapping.CARROT_INSTANCE);
-        event.addListener(CropCritters.identifier("block_mappings/potato_tilling"), TillingBlockMapping.POTATO_INSTANCE);
-        event.addListener(CropCritters.identifier("block_mappings/beetroot_tilling"), TillingBlockMapping.BEETROOT_INSTANCE);
+        event.addListener(CropCritters.identifier("block_mappings/harrowing"), TillingBlockMapping.HARROWING_INSTANCE);
         event.addListener(CropCritters.identifier("block_mappings/farmland_degradation"), FarmlandDegradationMapping.INSTANCE);
     }
 

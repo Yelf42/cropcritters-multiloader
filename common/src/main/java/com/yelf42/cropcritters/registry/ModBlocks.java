@@ -2,6 +2,7 @@ package com.yelf42.cropcritters.registry;
 
 import com.yelf42.cropcritters.CropCritters;
 import com.yelf42.cropcritters.blocks.*;
+import com.yelf42.cropcritters.items.StrangleFernSporesItem;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.*;
@@ -21,6 +22,7 @@ import net.minecraft.resources.Identifier;
 
 import java.util.LinkedHashMap;
 import java.util.function.BiConsumer;
+import java.util.function.BiFunction;
 import java.util.function.Function;
 
 public class ModBlocks {
@@ -55,6 +57,16 @@ public class ModBlocks {
         return block;
     }
 
+    public static Block register(String name, Function<BlockBehaviour.Properties, Block> factory, BlockBehaviour.Properties settings, BiFunction<Block, Item.Properties, Item> itemFactory, Item.Properties itemProperties) {
+        var key = vanillaBlockId(name);
+        var block = factory.apply(settings.setId(key));
+        REGISTERED_BLOCKS.put(name, block);
+
+        var item = itemFactory.apply(block, itemProperties.setId(vanillaItemId(name)));
+        REGISTERED_BLOCK_ITEMS.put(name, item);
+        return block;
+    }
+
     private static Block registerPotted(String name, BlockBehaviour.Properties settings, Block flower) {
         var key = vanillaBlockId(name);
         var block = new FlowerPotBlock(flower, settings.setId(key));
@@ -69,6 +81,19 @@ public class ModBlocks {
     public static void registerBlocks(BiConsumer<Block, Identifier> consumer) {
         REGISTERED_BLOCKS.forEach((key, value) -> consumer.accept(value, CropCritters.identifier(key)));
     }
+
+    public static final Block LOST_SOUL_BLOCK = register(
+            "lost_soul_block",
+            LostSoulBlock::new,
+            BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_LIGHT_BLUE)
+                    .randomTicks()
+                    .noTerrainParticles()
+                    .lightLevel(state -> state.getValueOrElse(LostSoulBlock.ACTIVE, false) ? 12 : 0)
+                    .instabreak()
+                    .sound(SoundType.AMETHYST),
+            true
+    );
 
     public static final Block SOUL_FARMLAND = register(
             "soul_farmland",
@@ -170,7 +195,8 @@ public class ModBlocks {
                     .strength(0.4f)
                     .sound(SoundType.SWEET_BERRY_BUSH)
                     .pushReaction(PushReaction.DESTROY),
-            true
+            StrangleFernSporesItem::new,
+            new Item.Properties()
     );
 
     public static final Block POPPER_PLANT = register(

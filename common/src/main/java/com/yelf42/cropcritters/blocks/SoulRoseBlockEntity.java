@@ -157,7 +157,7 @@ public class SoulRoseBlockEntity extends BlockEntity {
         return (new AABB(pos)).inflate(xz, 3, xz);
     }
 
-    private static double levelToRadius(int level) {
+    public static double levelToRadius(int level) {
         return (level == 3) ? AffectorType.SOUL_ROSE_COPPER_3.width : (level == 2) ? AffectorType.SOUL_ROSE_COPPER_2.width : AffectorType.SOUL_ROSE_COPPER_1.width;
     }
 

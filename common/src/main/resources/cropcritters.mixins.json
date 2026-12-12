@@ -21,11 +21,9 @@
     "ShearsDispenserBehaviourMixin",
     "ShearsItemMixin",
     "StemBlockMixin",
-    "VegetationBlockMixin",
     "WalkNodeEvaluatorMixin"
   ],
-  "client": [
-  ],
+  "client": [],
   "server": [],
   "injectors": {
     "defaultRequire": 1

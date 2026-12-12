@@ -11,6 +11,7 @@
     "cropcritters:nether_wart_critter",
     "cropcritters:pitcher_critter",
     "cropcritters:torchflower_critter",
-    "cropcritters:cocoa_critter"
+    "cropcritters:cocoa_critter",
+    "cropcritters:glow_berry_critter"
   ]
 }

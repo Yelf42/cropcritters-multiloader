@@ -1,11 +1,13 @@
 package com.yelf42.cropcritters.platform.services;
 
+import com.mojang.authlib.GameProfile;
 import com.yelf42.cropcritters.area_affectors.AffectorPositions;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleType;
 import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -16,6 +18,7 @@ import net.minecraft.world.level.block.state.BlockState;
 
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.UUID;
 import java.util.function.BiFunction;
 import java.util.function.Supplier;
 
@@ -61,5 +64,7 @@ public interface IPlatformHelper {
 
     AffectorPositions getAffectorPositions(ServerLevel world);
     void setAffectorPositions(ServerLevel world, AffectorPositions positions);
+
+    ServerPlayer getFakePlayer(ServerLevel level, GameProfile owner);
 
 }

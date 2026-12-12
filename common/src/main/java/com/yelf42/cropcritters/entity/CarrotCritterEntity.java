@@ -2,6 +2,8 @@ package com.yelf42.cropcritters.entity;
 
 import com.mojang.datafixers.util.Pair;
 import com.yelf42.cropcritters.config.TillingBlockMapping;
+import com.yelf42.cropcritters.entity.goals.HarrowTargetWorkGoal;
+import com.yelf42.cropcritters.entity.goals.TillTargetWorkGoal;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.VegetationBlock;
@@ -17,29 +19,15 @@ import com.yelf42.cropcritters.registry.ModSounds;
 
 import java.util.function.Predicate;
 
-public class CarrotCritterEntity extends AbstractCropCritterEntity {
+public class CarrotCritterEntity extends GeneralistCropCritterEntity {
+
     public CarrotCritterEntity(EntityType<? extends TamableAnimal> entityType, Level world) {
         super(entityType, world);
     }
 
     @Override
-    protected Predicate<BlockState> getTargetBlockFilter() {
-        return (TillingBlockMapping.CARROT_INSTANCE::canTill);
-    }
-
-    @Override
-    protected  int getTargetOffset() {return 1;}
-
-    @Override
-    public void completeTargetGoal() {
-        if (this.targetPos == null) return;
-        this.playSound(ModSounds.ENTITY_CRITTER_TILL, 1.0F, 1.0F);
-        BlockState target = this.level().getBlockState(this.targetPos);
-        BlockState farmland = TillingBlockMapping.CARROT_INSTANCE.getTillingMapping(target).orElse(null);
-        if (farmland == null) return;
-        Block.pushEntitiesUp(target, farmland, this.level(), this.targetPos);
-        this.level().setBlock(this.targetPos, farmland, Block.UPDATE_ALL_IMMEDIATE);
-        this.level().levelEvent(this, 2001, this.targetPos, Block.getId(this.level().getBlockState(this.targetPos)));
+    GeneralistWorkType getDefaultWorkType() {
+        return GeneralistWorkType.TILLING;
     }
 
     @Override
@@ -50,17 +38,5 @@ public class CarrotCritterEntity extends AbstractCropCritterEntity {
     @Override
     protected boolean isHealingItem(ItemStack itemStack) {
         return itemStack.is(Items.CARROT) || itemStack.is(Items.GOLDEN_CARROT);
-    }
-
-    @Override
-    protected int resetTicksUntilCanWork() {
-        return resetTicksUntilCanWork(Mth.nextInt(this.random, 100, 200));
-    }
-
-    @Override
-    public boolean isAttractive(BlockPos pos) {
-        BlockState target = this.level().getBlockState(pos);
-        BlockState above = this.level().getBlockState(pos.above());
-        return this.getTargetBlockFilter().test(target) && (above.isAir() || above.getBlock() instanceof VegetationBlock);
     }
 }

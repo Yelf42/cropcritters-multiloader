@@ -44,17 +44,19 @@ public class CropCrittersFabricClient implements ClientModInitializer {
         }), ModBlocks.STRANGLE_FERN, ModBlocks.MAZEWOOD, ModBlocks.MAZEWOOD_SAPLING, ModBlocks.ORNAMENTAL_BUSH, ModBlocks.TALL_BUSH);
 
         // Entities
-        EntityRenderers.register(ModEntities.WHEAT_CRITTER, context -> new AbstractCritterRenderer<>(context, Identifier.fromNamespaceAndPath(CropCritters.MOD_ID, "wheat_critter"), true));
-        EntityRenderers.register(ModEntities.MELON_CRITTER, context -> new AbstractCritterRenderer<>(context, Identifier.fromNamespaceAndPath(CropCritters.MOD_ID, "melon_critter"), true));
-        EntityRenderers.register(ModEntities.PUMPKIN_CRITTER, context -> new AbstractCritterRenderer<>(context, Identifier.fromNamespaceAndPath(CropCritters.MOD_ID, "pumpkin_critter"), false));
-        EntityRenderers.register(ModEntities.POTATO_CRITTER, context -> new AbstractCritterRenderer<>(context, Identifier.fromNamespaceAndPath(CropCritters.MOD_ID, "potato_critter"), true));
-        EntityRenderers.register(ModEntities.CARROT_CRITTER, context -> new AbstractCritterRenderer<>(context, Identifier.fromNamespaceAndPath(CropCritters.MOD_ID, "carrot_critter"), true));
-        EntityRenderers.register(ModEntities.BEETROOT_CRITTER, context -> new AbstractCritterRenderer<>(context, Identifier.fromNamespaceAndPath(CropCritters.MOD_ID, "beetroot_critter"), true));
-        EntityRenderers.register(ModEntities.NETHER_WART_CRITTER, context -> new AbstractCritterRenderer<>(context, Identifier.fromNamespaceAndPath(CropCritters.MOD_ID, "nether_wart_critter"), true));
-        EntityRenderers.register(ModEntities.POISONOUS_POTATO_CRITTER, context -> new AbstractCritterRenderer<>(context, Identifier.fromNamespaceAndPath(CropCritters.MOD_ID, "poisonous_potato_critter"), true));
-        EntityRenderers.register(ModEntities.TORCHFLOWER_CRITTER, context -> new AbstractCritterRenderer<>(context, Identifier.fromNamespaceAndPath(CropCritters.MOD_ID, "torchflower_critter"), true));
-        EntityRenderers.register(ModEntities.PITCHER_CRITTER, context -> new AbstractCritterRenderer<>(context, Identifier.fromNamespaceAndPath(CropCritters.MOD_ID, "pitcher_critter"), false));
-        EntityRenderers.register(ModEntities.COCOA_CRITTER, context -> new AbstractCritterRenderer<>(context, Identifier.fromNamespaceAndPath(CropCritters.MOD_ID, "cocoa_critter"), false));
+        EntityRenderers.register(ModEntities.WHEAT_CRITTER, context -> new AbstractCritterRenderer<>(context, CropCritters.identifier("wheat_critter"), true, true));
+        EntityRenderers.register(ModEntities.MELON_CRITTER, context -> new AbstractCritterRenderer<>(context, CropCritters.identifier("melon_critter"), true));
+        EntityRenderers.register(ModEntities.PUMPKIN_CRITTER, context -> new AbstractCritterRenderer<>(context, CropCritters.identifier("pumpkin_critter"), false));
+        EntityRenderers.register(ModEntities.POTATO_CRITTER, context -> new AbstractCritterRenderer<>(context, CropCritters.identifier("potato_critter"), true, true));
+        EntityRenderers.register(ModEntities.CARROT_CRITTER, context -> new AbstractCritterRenderer<>(context, CropCritters.identifier("carrot_critter"), true, true));
+        EntityRenderers.register(ModEntities.BEETROOT_CRITTER, context -> new AbstractCritterRenderer<>(context, CropCritters.identifier("beetroot_critter"), true, true));
+        EntityRenderers.register(ModEntities.NETHER_WART_CRITTER, context -> new AbstractCritterRenderer<>(context, CropCritters.identifier("nether_wart_critter"), true));
+        EntityRenderers.register(ModEntities.POISONOUS_POTATO_CRITTER, context -> new AbstractCritterRenderer<>(context, CropCritters.identifier("poisonous_potato_critter"), true));
+        EntityRenderers.register(ModEntities.TORCHFLOWER_CRITTER, context -> new AbstractCritterRenderer<>(context, CropCritters.identifier("torchflower_critter"), true));
+        EntityRenderers.register(ModEntities.PITCHER_CRITTER, context -> new AbstractCritterRenderer<>(context, CropCritters.identifier("pitcher_critter"), false));
+        EntityRenderers.register(ModEntities.COCOA_CRITTER, context -> new AbstractCritterRenderer<>(context, CropCritters.identifier("cocoa_critter"), true, true));
+        EntityRenderers.register(ModEntities.GLOW_BERRY_CRITTER, context -> new AbstractCritterRenderer<>(context, CropCritters.identifier("glow_berry_critter"), false, false, true));
+        EntityRenderers.register(ModEntities.SWEET_BERRY_CRITTER, context -> new AbstractCritterRenderer<>(context, CropCritters.identifier("sweet_berry_critter"), true, true));
 
         EntityRenderers.register(ModEntities.SEED_BALL_PROJECTILE, ThrownItemRenderer::new);
         EntityRenderers.register(ModEntities.SPIT_SEED_PROJECTILE, ThrownItemRenderer::new);
@@ -70,6 +72,7 @@ public class CropCrittersFabricClient implements ClientModInitializer {
         ParticleProviderRegistry.getInstance().register(ModParticles.SOUL_GLOW, SoulGlowParticle.Factory::new);
         ParticleProviderRegistry.getInstance().register(ModParticles.SOUL_GLINT, SuspendedTownParticle.HappyVillagerProvider::new);
         ParticleProviderRegistry.getInstance().register(ModParticles.SOUL_GLINT_PLUME, SoulGlintPlumeParticle.Factory::new);
+        ParticleProviderRegistry.getInstance().register(ModParticles.GLOW_BERRY_GLOW, SoulGlowParticle.Factory::new);
 
         ClientPlayNetworking.registerGlobalReceiver(ModPackets.WaterSprayS2CPayload.ID, (payload, context) -> {
             ClientLevel world = context.client().level;

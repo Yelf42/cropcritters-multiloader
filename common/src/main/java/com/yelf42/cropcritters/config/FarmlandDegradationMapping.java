@@ -14,7 +14,7 @@ import net.minecraft.world.level.block.state.BlockState;
 
 import java.util.*;
 
-public class FarmlandDegradationMapping extends SimpleJsonResourceReloadListener<ConfigManager.BlockToBlockListMappingFile> {
+public class FarmlandDegradationMapping extends SimpleJsonResourceReloadListener<CropCrittersConfig.BlockToBlockListMappingFile> {
 
 
     public static final FarmlandDegradationMapping INSTANCE = new FarmlandDegradationMapping();
@@ -25,15 +25,15 @@ public class FarmlandDegradationMapping extends SimpleJsonResourceReloadListener
     private final Map<Identifier, List<Identifier>> blockToBlockList = new HashMap<>();
 
     public FarmlandDegradationMapping() {
-        super(ConfigManager.BlockToBlockListMappingFile.CODEC, FileToIdConverter.json("block_mappings/farmland_degradation"));
+        super(CropCrittersConfig.BlockToBlockListMappingFile.CODEC, FileToIdConverter.json("block_mappings/farmland_degradation"));
     }
 
     @Override
-    protected void apply(Map<Identifier, ConfigManager.BlockToBlockListMappingFile> jsons, ResourceManager resourceManager, ProfilerFiller profilerFiller) {
+    protected void apply(Map<Identifier, CropCrittersConfig.BlockToBlockListMappingFile> jsons, ResourceManager resourceManager, ProfilerFiller profilerFiller) {
         blockToBlockList.clear();
 
-        for (ConfigManager.BlockToBlockListMappingFile file : jsons.values()) {
-            for (ConfigManager.BlockToBlockListMapping mapping : file.mappings()) {
+        for (CropCrittersConfig.BlockToBlockListMappingFile file : jsons.values()) {
+            for (CropCrittersConfig.BlockToBlockListMapping mapping : file.mappings()) {
                 if (!BuiltInRegistries.BLOCK.containsKey(mapping.from())) {
                     CropCritters.LOGGER.debug("Skipping mapping - block not found: {}", mapping.from());
                     continue;

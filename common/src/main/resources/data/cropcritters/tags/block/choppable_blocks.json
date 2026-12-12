@@ -1,0 +1,8 @@
+{
+  "required": false,
+  "values": [
+    "#cropcritters:overweight_farming_blocks",
+    "minecraft:pumpkin",
+    "minecraft:melon"
+  ]
+}

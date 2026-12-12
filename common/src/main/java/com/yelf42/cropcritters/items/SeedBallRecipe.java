@@ -14,6 +14,8 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.Level;
 import com.yelf42.cropcritters.CropCritters;
+import net.minecraft.world.level.block.LiquidBlockContainer;
+import net.minecraft.world.level.block.VegetationBlock;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -60,7 +62,7 @@ public class SeedBallRecipe extends CustomRecipe {
 
     @Override
     public ItemStack assemble(CraftingInput input) {
-        ItemStack result = new ItemStack(ModItems.SEED_BALL, 1);
+        ItemStack result = new ItemStack(ModItems.SEED_BALL, 8);
 
         List<Identifier> usedSeeds = new ArrayList<>();
         int poisonousPotatoes = 0;
@@ -86,7 +88,9 @@ public class SeedBallRecipe extends CustomRecipe {
     }
 
     private static Identifier validItem(ItemStack stack) {
-        if (stack.getItem() instanceof BlockItem blockItem && (stack.is(CropCritters.SEED_BALL_CROPS) || blockItem.getBlock() instanceof CropBlock)) {
+        if (!stack.is(CropCritters.ILLEGAL_SEED_BALL_PLANTS)
+                && stack.getItem() instanceof BlockItem blockItem
+                && blockItem.getBlock() instanceof VegetationBlock) {
             return BuiltInRegistries.BLOCK.getKey(blockItem.getBlock());
         }
         return null;

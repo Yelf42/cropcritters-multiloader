@@ -1,12 +1,8 @@
 package com.yelf42.cropcritters.config;
 
-import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.CocoaBlock;
-import net.minecraft.world.level.block.CropBlock;
-import net.minecraft.world.level.block.DoublePlantBlock;
-import net.minecraft.world.level.block.PitcherCropBlock;
-import net.minecraft.world.level.block.VegetationBlock;
+import com.yelf42.cropcritters.CropCritters;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.entity.EntitySpawnReason;
@@ -32,6 +28,8 @@ public class CritterHelper {
             output = ModEntities.MELON_CRITTER.create(world, EntitySpawnReason.SPAWN_ITEM_USE);
         } else if (state.is(Blocks.COCOA) && state.getValueOrElse(CocoaBlock.AGE, 0) >= 2) {
             output = ModEntities.COCOA_CRITTER.create(world, EntitySpawnReason.SPAWN_ITEM_USE);
+        } else if (state.is(BlockTags.CAVE_VINES) && state.getValueOrElse(CaveVines.BERRIES, false)) {
+            output = ModEntities.GLOW_BERRY_CRITTER.create(world, EntitySpawnReason.SPAWN_ITEM_USE);
         } else if (state.getBlock() instanceof VegetationBlock) {
             if (state.is(Blocks.PITCHER_PLANT) || (state.is(Blocks.PITCHER_CROP) && state.getValueOrElse(PitcherCropBlock.AGE, 0) >= 4)) {
                 output = ModEntities.PITCHER_CRITTER.create(world, EntitySpawnReason.SPAWN_ITEM_USE);
@@ -75,7 +73,7 @@ public class CritterHelper {
         BlockState soulCheck = world.getBlockState(pos.below());
         boolean soulCheckBl = soulCheck.is(Blocks.SOUL_SOIL) || soulCheck.is(Blocks.SOUL_SAND) || soulCheck.is(ModBlocks.SOUL_FARMLAND);
         boolean airCheck = world.getBlockState(pos.above()).isAir();
-        int spawnChance = ConfigManager.CONFIG.critterSpawnChance;
+        int spawnChance = CropCritters.CONFIG.critterSpawnChance;
         spawnChance *= (soulCheckBl) ? 2 : 1;
         if (airCheck && random.nextInt(100) + 1 < spawnChance) {
             if (state.is(Blocks.WHEAT)) {

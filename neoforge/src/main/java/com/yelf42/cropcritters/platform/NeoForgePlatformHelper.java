@@ -1,5 +1,6 @@
 package com.yelf42.cropcritters.platform;
 
+import com.mojang.authlib.GameProfile;
 import com.yelf42.cropcritters.CropCritters;
 import com.yelf42.cropcritters.area_affectors.AffectorPositions;
 import com.yelf42.cropcritters.platform.services.IPlatformHelper;
@@ -9,6 +10,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -22,6 +24,7 @@ import net.neoforged.fml.loading.FMLLoader;
 import net.minecraft.world.item.CreativeModeTab.Builder;
 import net.neoforged.neoforge.attachment.AttachmentType;
 import net.neoforged.neoforge.attachment.IAttachmentSerializer;
+import net.neoforged.neoforge.common.util.FakePlayerFactory;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.neoforged.neoforge.registries.NeoForgeRegistries;
 
@@ -98,5 +101,10 @@ public class NeoForgePlatformHelper implements IPlatformHelper {
     @Override
     public void setAffectorPositions(ServerLevel world, AffectorPositions positions) {
         world.setData(AFFECTOR_POSITIONS_ATTACHMENT_TYPE, positions);
+    }
+
+    @Override
+    public ServerPlayer getFakePlayer(ServerLevel level, GameProfile owner) {
+        return FakePlayerFactory.get(level, owner);
     }
 }

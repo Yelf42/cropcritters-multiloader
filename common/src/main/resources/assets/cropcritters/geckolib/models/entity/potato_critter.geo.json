@@ -15,6 +15,18 @@
 					"name": "main",
 					"pivot": [0, 0, 0]
 				},
+                {
+                  "name": "RightHandItem",
+                  "parent": "main",
+                  "pivot": [0, 1.2, -4],
+                  "rotation": [-80, 0, 0]
+                },
+                {
+                  "name": "LeftHandItem",
+                  "parent": "main",
+                  "pivot": [0, 0.7, -5],
+                  "rotation": [-45, 0, 0]
+                },
 				{
 					"name": "right_leg",
 					"parent": "main",

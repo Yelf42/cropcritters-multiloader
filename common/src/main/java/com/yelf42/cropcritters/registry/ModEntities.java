@@ -34,6 +34,9 @@ public class ModEntities {
     public static final EntityType<PitcherCritterEntity> PITCHER_CRITTER = registerCritter("pitcher_critter", PitcherCritterEntity::new, 0.85f, 1.1f, 0.7f);
     public static final EntityType<CocoaCritterEntity> COCOA_CRITTER = registerCritter("cocoa_critter", CocoaCritterEntity::new, 0.5f, 0.75f, 0.25f);
     public static final EntityType<TorchflowerCritterEntity> TORCHFLOWER_CRITTER = registerCritter("torchflower_critter", TorchflowerCritterEntity::new,0.5f, 0.6f, 0.25f);
+    public static final EntityType<GlowBerryCritterEntity> GLOW_BERRY_CRITTER = registerCritter("glow_berry_critter", GlowBerryCritterEntity::new,0.5f, 0.6f, 0.25f);
+    public static final EntityType<SweetBerryCritterEntity> SWEET_BERRY_CRITTER = registerCritter("sweet_berry_critter", SweetBerryCritterEntity::new,0.5f, 0.6f, 0.25f);
+
 
     private static ResourceKey<EntityType<?>> vanillaEntityId(String name) {
         return ResourceKey.create(Registries.ENTITY_TYPE, CropCritters.identifier(name));

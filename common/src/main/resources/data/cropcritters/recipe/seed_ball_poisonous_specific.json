@@ -12,7 +12,7 @@
   },
   "result": {
     "id": "cropcritters:seed_ball",
-    "count": 1,
+    "count": 8,
     "components": {
       "cropcritters:poisonous_seed_ball": {
         "poisonStacks": 8

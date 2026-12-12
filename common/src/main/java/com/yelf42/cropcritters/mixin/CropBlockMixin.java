@@ -2,11 +2,11 @@ package com.yelf42.cropcritters.mixin;
 
 import com.yelf42.cropcritters.CropCritters;
 import com.yelf42.cropcritters.config.*;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.FarmlandBlock;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CropBlock;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.server.level.ServerLevel;
@@ -18,13 +18,12 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
-import com.yelf42.cropcritters.registry.ModBlocks;
 
 import static net.minecraft.world.level.block.Block.pushEntitiesUp;
 
-// TODO inject into performBonemeal to catch mods that use that to grow via custom farmland
 @Mixin(CropBlock.class)
 public abstract class CropBlockMixin {
 
@@ -41,15 +40,29 @@ public abstract class CropBlockMixin {
         }
     }
 
-    /// getGrowthSpeed is different in fabric v neoforge
-//    // If SOUL_FARMLAND, ignore vanilla moisture stuff and just return 18.f
-//    @Inject(method = "getGrowthSpeed", at = @At("HEAD"), cancellable = true)
-//    private static void soulBasedMoisture(Block block, BlockGetter world, BlockPos pos, CallbackInfoReturnable<Float> cir) {
-//        BlockState blockState = world.getBlockState(pos.below());
-//        if (blockState.is(ModBlocks.SOUL_FARMLAND)) {
-//            cir.setReturnValue(18.f);
-//        }
-//    }
+    @Redirect(method = "growCrops", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/Level;setBlock(Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;I)Z"))
+    private boolean catchBonemealing(Level instance, BlockPos pos, BlockState blockState, int updateFlags) {
+        if (CropCritters.CONFIG.bonemealTriggersGrowthEffects
+                && instance instanceof ServerLevel serverLevel
+                && blockState.getBlock() instanceof CropBlock cropBlock) {
+            BlockState soilCheck = serverLevel.getBlockState(pos.below());
+            if (cropBlock.getAge(blockState) == cropBlock.getMaxAge()) {
+                BlockState degradeTo = FarmlandDegradationMapping.INSTANCE.getFarmlandDegradationMapping(soilCheck).orElse(null);
+
+                if (CropCritters.CONFIG.degradeFarmland && degradeTo != null && ((CropBlockAccessor)cropBlock).invokeCanSurvive(degradeTo, instance, pos)) {
+                    pushEntitiesUp(soilCheck, degradeTo, instance, pos.below());
+                    serverLevel.setBlock(pos.below(), degradeTo, Block.UPDATE_ALL);
+                }
+                return instance.setBlock(pos, blockState, updateFlags);
+            }
+
+            boolean expected = instance.setBlock(pos, blockState, updateFlags);
+            WeedHelper.generateWeed(blockState, serverLevel, pos, serverLevel.getRandom(), soilCheck.is(CropCritters.GROWS_NETHER_WEEDS));
+            return expected;
+        }
+
+        return instance.setBlock(pos, blockState, updateFlags);
+    }
 
     // Inject into hasRandomTicks to make always true
     @Inject(method = "isRandomlyTicking", at = @At("HEAD"), cancellable = true)
@@ -66,7 +79,7 @@ public abstract class CropBlockMixin {
             BlockState soilCheck = world.getBlockState(pos.below());
             BlockState degradeTo = FarmlandDegradationMapping.INSTANCE.getFarmlandDegradationMapping(soilCheck).orElse(null);
 
-            if (degradeTo != null && ((CropBlockAccessor)cropBlock).invokeCanSurvive(degradeTo, world, pos)) {
+            if (CropCritters.CONFIG.degradeFarmland && degradeTo != null && ((CropBlockAccessor)cropBlock).invokeCanSurvive(degradeTo, world, pos)) {
                 pushEntitiesUp(soilCheck, degradeTo, world, pos.below());
                 world.setBlock(pos.below(), degradeTo, Block.UPDATE_ALL);
             }
@@ -81,7 +94,7 @@ public abstract class CropBlockMixin {
     // Try to generate weed if on farmland (scale chance with age)
     @Inject(method = "randomTick", at = @At("HEAD"), cancellable = true)
     private void stopGrowthAndSpawnSoulSandValleyCrittersOrWeeds(BlockState state, ServerLevel world, BlockPos pos, RandomSource random, CallbackInfo ci) {
-        if (random.nextInt(100) < ConfigManager.CONFIG.copperSoulRoseSlowdown && AffectorsHelper.copperSoulRoseCheck(world, pos)) {
+        if (random.nextInt(100) < CropCritters.CONFIG.copperSoulRoseSlowdown && AffectorsHelper.copperSoulRoseCheck(world, pos)) {
             ci.cancel();
             return;
         }

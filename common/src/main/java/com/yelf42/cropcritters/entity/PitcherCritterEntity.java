@@ -1,18 +1,17 @@
 package com.yelf42.cropcritters.entity;
 
 import com.mojang.datafixers.util.Pair;
+import com.yelf42.cropcritters.entity.goals.CritterTemptGoal;
+import com.yelf42.cropcritters.entity.goals.CritterWanderGoal;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
 import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
 import net.minecraft.world.entity.ai.goal.OcelotAttackGoal;
 import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
-import net.minecraft.world.entity.ai.goal.RandomStrollGoal;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
-import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.ai.targeting.TargetingConditions;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.damagesource.DamageSource;
@@ -81,12 +80,12 @@ public class PitcherCritterEntity extends AbstractCropCritterEntity {
 
     @Override
     protected void registerGoals() {
-        net.minecraft.world.entity.ai.goal.TemptGoal temptGoal = new TemptGoal(this, 0.6, (stack) -> stack.is(ModItems.LOST_SOUL), false);
+        net.minecraft.world.entity.ai.goal.TemptGoal temptGoal = new CritterTemptGoal(this, 0.6, (stack) -> stack.is(ModItems.LOST_SOUL), false);
         this.goalSelector.addGoal(0, new FloatGoal(this));
         this.goalSelector.addGoal(2, temptGoal);
         this.goalSelector.addGoal(4, new NearestAttackableTargetGoal<>(this, LivingEntity.class, 0, true, true, (entity, world) -> CAN_EAT.test(entity)));
         this.goalSelector.addGoal(4, new OcelotAttackGoal(this));
-        this.goalSelector.addGoal(12, new CritterWanderGoal());
+        this.goalSelector.addGoal(12, new CritterWanderGoal(this));
         this.goalSelector.addGoal(20, new LookAtPlayerGoal(this, Player.class, 8.0F));
         this.goalSelector.addGoal(20, new RandomLookAroundGoal(this));
     }
@@ -99,13 +98,6 @@ public class PitcherCritterEntity extends AbstractCropCritterEntity {
                 .add(Attributes.FOLLOW_RANGE, 10)
                 .add(Attributes.TEMPT_RANGE, 10);
     }
-
-    @Override
-    protected Predicate<BlockState> getTargetBlockFilter() {return null;}
-    @Override
-    protected int getTargetOffset() {return 0;}
-    @Override
-    public void completeTargetGoal() {}
 
     @Override
     protected Pair<Item, Integer> getLoot() {
@@ -121,7 +113,7 @@ public class PitcherCritterEntity extends AbstractCropCritterEntity {
         return resetTicksUntilCanWork(Mth.nextInt(this.random, 100, 200));
     }
     @Override
-    protected boolean canWork() {return true;}
+    public boolean canWork() {return true;}
 
     @Override
     public void tick() {
@@ -169,7 +161,7 @@ public class PitcherCritterEntity extends AbstractCropCritterEntity {
     private void consume(Level world, Entity target) {
         if (world.isClientSide()) return;
         if (target instanceof AbstractCropCritterEntity critter) {
-            critter.dropAllDeathLoot((ServerLevel) world, target.damageSources().genericKill());
+            critter.dropAllDeathLoot((ServerLevel) world, target.damageSources().genericKill(), 4 + this.getRandom().nextInt(3));
         } else {
             Vec3 pos = target.position();
             ItemEntity item = new ItemEntity(world, pos.x, pos.y, pos.z, new ItemStack(ModItems.STRANGE_FERTILIZER));

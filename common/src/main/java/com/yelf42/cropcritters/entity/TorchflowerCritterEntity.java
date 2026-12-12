@@ -1,6 +1,7 @@
 package com.yelf42.cropcritters.entity;
 
 import com.mojang.datafixers.util.Pair;
+import com.yelf42.cropcritters.entity.goals.CritterTemptGoal;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.ai.goal.AvoidEntityGoal;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
@@ -9,7 +10,6 @@ import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
 import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
 import net.minecraft.world.entity.ai.goal.SitWhenOrderedToGoal;
 import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
-import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
@@ -37,11 +37,6 @@ public class TorchflowerCritterEntity extends AbstractCropCritterEntity {
     }
 
     @Override
-    protected Predicate<BlockState> getTargetBlockFilter() {return null;}
-    @Override
-    protected int getTargetOffset() {return 0;}
-
-    @Override
     protected Pair<Item, Integer> getLoot() {
         return new Pair<>(Items.TORCHFLOWER, 1);
     }
@@ -51,12 +46,10 @@ public class TorchflowerCritterEntity extends AbstractCropCritterEntity {
 
     @Override
     protected int resetTicksUntilCanWork() {return 0;}
-    @Override
-    public void completeTargetGoal() {}
 
     @Override
     protected void registerGoals() {
-        net.minecraft.world.entity.ai.goal.TemptGoal temptGoal = new TemptGoal(this, 0.6, (stack) -> stack.is(ModItems.LOST_SOUL), true);
+        net.minecraft.world.entity.ai.goal.TemptGoal temptGoal = new CritterTemptGoal(this, 0.6, (stack) -> stack.is(ModItems.LOST_SOUL), true);
         this.goalSelector.addGoal(0, new FloatGoal(this));
         this.goalSelector.addGoal(1, new SitWhenOrderedToGoal(this));
         this.goalSelector.addGoal(2, temptGoal);

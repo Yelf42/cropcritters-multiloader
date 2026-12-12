@@ -1,0 +1,62 @@
+{
+  "values": [
+    "minecraft:sweet_berry_bush",
+    "minecraft:nether_wart",
+    {
+      "id": "ars_nouveau:sourceberry_bush",
+      "required": false
+    },
+
+    {
+      "id": "vinery:red_grape",
+      "required": false
+    },
+    {
+      "id": "vinery:white_grape",
+      "required": false
+    },
+    {
+      "id": "vinery:savanna_grapes_red",
+      "required": false
+    },
+    {
+      "id": "vinery:savanna_grapes_white",
+      "required": false
+    },
+    {
+      "id": "vinery:taiga_grapes_red",
+      "required": false
+    },
+    {
+      "id": "vinery:taiga_grapes_white",
+      "required": false
+    },
+    {
+      "id": "vinery:jungle_grapes_red",
+      "required": false
+    },
+    {
+      "id": "vinery:jungle_grapes_white",
+      "required": false
+    },
+
+    {
+      "id": "neapolitan:strawberry_bush",
+      "required": false
+    },
+
+    {
+      "id": "regions_unexplored:duskmelon",
+      "required": false
+    },
+    {
+      "id": "regions_unexplored:salmonberry_bush",
+      "required": false
+    },
+
+    {
+      "id": "#cobblemon:berries",
+      "required": false
+    }
+  ]
+}

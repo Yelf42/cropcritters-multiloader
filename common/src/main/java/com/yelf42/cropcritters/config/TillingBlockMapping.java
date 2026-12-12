@@ -15,28 +15,26 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
 
-public class TillingBlockMapping extends SimpleJsonResourceReloadListener<ConfigManager.BlockToBlockMappingFile> {
+public class TillingBlockMapping extends SimpleJsonResourceReloadListener<CropCrittersConfig.BlockToBlockMappingFile> {
 
     public static final TillingBlockMapping CARROT_INSTANCE = new TillingBlockMapping("block_mappings/carrot_tilling");
 
-    public static final TillingBlockMapping POTATO_INSTANCE = new TillingBlockMapping("block_mappings/potato_tilling");
-
-    public static final TillingBlockMapping BEETROOT_INSTANCE = new TillingBlockMapping("block_mappings/beetroot_tilling");
+    public static final TillingBlockMapping HARROWING_INSTANCE = new TillingBlockMapping("block_mappings/harrowing");
 
 
     // Storage
     private final Map<Identifier, Identifier> blockToBlock = new HashMap<>();
 
     public TillingBlockMapping(String location) {
-        super(ConfigManager.BlockToBlockMappingFile.CODEC, FileToIdConverter.json(location));
+        super(CropCrittersConfig.BlockToBlockMappingFile.CODEC, FileToIdConverter.json(location));
     }
 
     @Override
-    protected void apply(Map<Identifier, ConfigManager.BlockToBlockMappingFile> jsons, ResourceManager resourceManager, ProfilerFiller profilerFiller) {
+    protected void apply(Map<Identifier, CropCrittersConfig.BlockToBlockMappingFile> jsons, ResourceManager resourceManager, ProfilerFiller profilerFiller) {
         blockToBlock.clear();
 
-        for (ConfigManager.BlockToBlockMappingFile file : jsons.values()) {
-            for (ConfigManager.BlockToBlockMapping mapping : file.mappings()) {
+        for (CropCrittersConfig.BlockToBlockMappingFile file : jsons.values()) {
+            for (CropCrittersConfig.BlockToBlockMapping mapping : file.mappings()) {
                 if (!BuiltInRegistries.BLOCK.containsKey(mapping.from())) {
                     CropCritters.LOGGER.debug("Skipping mapping - block not found: {}", mapping.from());
                     continue;

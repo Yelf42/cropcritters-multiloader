@@ -1,5 +1,6 @@
 package com.yelf42.cropcritters.platform;
 
+import com.mojang.authlib.GameProfile;
 import com.yelf42.cropcritters.CropCritters;
 import com.yelf42.cropcritters.area_affectors.AffectorPositions;
 import com.yelf42.cropcritters.platform.services.IPlatformHelper;
@@ -7,6 +8,7 @@ import com.yelf42.cropcritters.registry.ModItems;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.creativetab.v1.FabricCreativeModeTab;
+import net.fabricmc.fabric.api.entity.FakePlayer;
 import net.fabricmc.fabric.api.object.builder.v1.block.entity.FabricBlockEntityTypeBuilder;
 import net.fabricmc.fabric.api.particle.v1.FabricParticleTypes;
 import net.fabricmc.loader.api.FabricLoader;
@@ -14,6 +16,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.CreativeModeTab.Builder;
 import net.minecraft.world.item.Item;
@@ -89,4 +92,11 @@ public class FabricPlatformHelper implements IPlatformHelper {
     public void setAffectorPositions(ServerLevel world, AffectorPositions positions) {
         world.setAttached(AFFECTOR_POSITIONS_ATTACHMENT_TYPE, positions);
     }
+
+    @Override
+    public ServerPlayer getFakePlayer(ServerLevel level, GameProfile owner) {
+        return FakePlayer.get(level, owner);
+    }
+
+
 }

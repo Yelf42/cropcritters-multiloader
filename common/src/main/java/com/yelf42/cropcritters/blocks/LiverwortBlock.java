@@ -77,7 +77,7 @@ public class LiverwortBlock extends MultifaceSpreadeableBlock implements Bonemea
     @Override
     protected void randomTick(BlockState state, ServerLevel world, BlockPos pos, RandomSource random) {
         // Dry out in sunlight
-        long time = world.getDefaultClockTime() % 24000; // TODO test
+        long time = world.getDefaultClockTime() % 24000;
         if (state.getFluidState().isEmpty()
                 && (time <= 8000 && time >= 4000)
                 && world.getBrightness(LightLayer.SKY, pos) >= 15

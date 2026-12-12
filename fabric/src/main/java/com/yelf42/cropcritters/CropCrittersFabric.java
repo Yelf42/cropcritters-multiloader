@@ -22,6 +22,7 @@ public class CropCrittersFabric implements ModInitializer {
     
     @Override
     public void onInitialize() {
+        CropCritters.init();
 
         bind(BuiltInRegistries.PARTICLE_TYPE, ModParticles::register);
 
@@ -55,8 +56,6 @@ public class CropCrittersFabric implements ModInitializer {
         PayloadTypeRegistry.clientboundPlay().register(ModPackets.ParticleRingS2CPayload.ID, ModPackets.ParticleRingS2CPayload.CODEC);
 
         registerOnReloadMappings();
-
-        CropCritters.init();
     }
 
     public static <T> void bind(Registry<T> registry, Consumer<BiConsumer<T, Identifier>> source) {
@@ -75,6 +74,8 @@ public class CropCrittersFabric implements ModInitializer {
         FabricDefaultAttributeRegistry.register(ModEntities.TORCHFLOWER_CRITTER, TorchflowerCritterEntity.createAttributes());
         FabricDefaultAttributeRegistry.register(ModEntities.PITCHER_CRITTER, PitcherCritterEntity.createAttributes());
         FabricDefaultAttributeRegistry.register(ModEntities.COCOA_CRITTER, CocoaCritterEntity.createAttributes());
+        FabricDefaultAttributeRegistry.register(ModEntities.GLOW_BERRY_CRITTER, GlowBerryCritterEntity.createAttributes());
+        FabricDefaultAttributeRegistry.register(ModEntities.SWEET_BERRY_CRITTER, SweetBerryCritterEntity.createAttributes());
     }
 
     private void registerCompostable() {
@@ -111,12 +112,8 @@ public class CropCrittersFabric implements ModInitializer {
                 TillingBlockMapping.CARROT_INSTANCE
         );
         ResourceLoader.get(PackType.SERVER_DATA).registerReloadListener(
-                CropCritters.identifier("block_mappings/potato_tilling"),
-                TillingBlockMapping.POTATO_INSTANCE
-        );
-        ResourceLoader.get(PackType.SERVER_DATA).registerReloadListener(
-                CropCritters.identifier("block_mappings/beetroot_tilling"),
-                TillingBlockMapping.BEETROOT_INSTANCE
+                CropCritters.identifier("block_mappings/harrowing"),
+                TillingBlockMapping.HARROWING_INSTANCE
         );
 
         ResourceLoader.get(PackType.SERVER_DATA).registerReloadListener(
