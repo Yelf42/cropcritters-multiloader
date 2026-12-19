@@ -43,6 +43,8 @@ public abstract class ServerLevelMixin extends Level {
 
     @Inject(method = "tickPrecipitation", at = @At(value = "INVOKE", target = "Lnet/minecraft/server/level/ServerLevel;getGameRules()Lnet/minecraft/world/level/GameRules;", shift = At.Shift.AFTER))
     public void injectFarmlandSnowFall(BlockPos pos, CallbackInfo ci) {
+        if (!CropCritters.CONFIG.snowImpact) return;
+
         BlockPos blockPos = this.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, pos).below();
         if (!this.getBiome(blockPos.above()).value().shouldSnow(this, blockPos.above())) return;
         BlockState blockState = this.getBlockState(blockPos);

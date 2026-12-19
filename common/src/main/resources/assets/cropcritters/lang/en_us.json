@@ -10,6 +10,9 @@
   "item.cropcritters.seed_ball": "Seed Ball",
   "item.cropcritters.tooltip.poisonous_seed_ball" : "Poisonous",
 
+  "block.cropcritters.lost_soul_block": "Block of Lost Souls",
+  "item.cropcritters.lost_soul_block": "Block of Lost Souls",
+
   "block.cropcritters.soul_farmland": "Soul Farmland",
   "item.cropcritters.soul_farmland": "Soul Farmland",
 
@@ -100,7 +103,14 @@
   "entity.cropcritters.cocoa_critter": "Cocoa Critter",
   "item.cropcritters.cocoa_critter_spawn_egg": "Cocoa Critter Spawn Egg",
 
+  "entity.cropcritters.glow_berry_critter": "Glow Berry Critter",
+  "item.cropcritters.glow_berry_critter_spawn_egg": "Glow Berry Critter Spawn Egg",
+  "subtitles.entity.glow_critter.jingle": "Jingle",
 
+  "entity.cropcritters.sweet_berry_critter": "Sweet Berry Critter",
+  "item.cropcritters.sweet_berry_critter_spawn_egg": "Sweet Berry Critter Spawn Egg",
+
+  "tag.item.cropcritters.illegal_seed_ball_plants": "Illegal Seed Ball Plants",
 
   "sounds.cropcritters.ticking": "Ticking",
   "sounds.cropcritters.puffbomb_explode": "Puffbomb Explosion",

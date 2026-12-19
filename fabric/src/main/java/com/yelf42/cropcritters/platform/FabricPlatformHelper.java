@@ -1,10 +1,12 @@
 package com.yelf42.cropcritters.platform;
 
+import com.mojang.authlib.GameProfile;
 import com.yelf42.cropcritters.CropCritters;
 import com.yelf42.cropcritters.area_affectors.AffectorPositions;
 import com.yelf42.cropcritters.platform.services.IPlatformHelper;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
+import net.fabricmc.fabric.api.entity.FakePlayer;
 import net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroup;
 import net.fabricmc.fabric.api.object.builder.v1.block.entity.FabricBlockEntityTypeBuilder;
 import net.fabricmc.fabric.api.particle.v1.FabricParticleTypes;
@@ -17,6 +19,7 @@ import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.item.CreativeModeTab.Builder;
 import net.minecraft.world.item.Item;
@@ -89,5 +92,10 @@ public class FabricPlatformHelper implements IPlatformHelper {
     @Override
     public Holder<MobEffect> registerEffectForHolder(ResourceLocation id, MobEffect t) {
         return Registry.registerForHolder(BuiltInRegistries.MOB_EFFECT, id, t);
+    }
+
+    @Override
+    public ServerPlayer getFakePlayer(ServerLevel level, GameProfile owner) {
+        return FakePlayer.get(level, owner);
     }
 }

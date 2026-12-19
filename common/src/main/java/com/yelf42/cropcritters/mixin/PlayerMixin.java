@@ -17,7 +17,6 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import com.yelf42.cropcritters.CropCritters;
-import com.yelf42.cropcritters.config.ConfigManager;
 import com.yelf42.cropcritters.registry.ModItems;
 
 import java.util.Optional;
@@ -31,24 +30,24 @@ public abstract class PlayerMixin {
         ItemStack stack = player.getMainHandItem();
 
         if (killedEntity.getType().is(CropCritters.HAS_LOST_SOUL)) {
-            int dropChance = ConfigManager.CONFIG.lostSoulDropChance;
+            int dropChance = CropCritters.CONFIG.lostSoulDropChance;
 
             // Hoe +| Critter
             if (stack.is(ItemTags.HOES)) {
-                dropChance += ConfigManager.CONFIG.lostSoulDropChance;
-                dropChance += (killedEntity.getType().is(CropCritters.CROP_CRITTERS)) ? ConfigManager.CONFIG.lostSoulDropChance : 0;
+                dropChance += CropCritters.CONFIG.lostSoulDropChance;
+                dropChance += (killedEntity.getType().is(CropCritters.CROP_CRITTERS)) ? CropCritters.CONFIG.lostSoulDropChance : 0;
             }
 
             // Silk Touch
             Optional<Holder.Reference<Enchantment>> e = world.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).get(Enchantments.SILK_TOUCH);
             if (e.isPresent()) {
-                dropChance += (EnchantmentHelper.getItemEnchantmentLevel(e.get(), stack) > 0) ? 2 * ConfigManager.CONFIG.lostSoulDropChance : 0;
+                dropChance += (EnchantmentHelper.getItemEnchantmentLevel(e.get(), stack) > 0) ? 2 * CropCritters.CONFIG.lostSoulDropChance : 0;
             }
 
             // Looting
             Optional<Holder.Reference<Enchantment>> e2 = world.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).get(Enchantments.LOOTING);
             if (e2.isPresent()) {
-                dropChance += (ConfigManager.CONFIG.lostSoulDropChance / 2) * EnchantmentHelper.getItemEnchantmentLevel(e2.get(), stack);
+                dropChance += (CropCritters.CONFIG.lostSoulDropChance / 2) * EnchantmentHelper.getItemEnchantmentLevel(e2.get(), stack);
             }
 
             if (world.random.nextInt(100) + 1 < dropChance) {

@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "active=true": {
+      "model": "cropcritters:block/lost_soul_block_active"
+    },
+    "active=false": {
+      "model": "cropcritters:block/lost_soul_block"
+    }
+  }
+}

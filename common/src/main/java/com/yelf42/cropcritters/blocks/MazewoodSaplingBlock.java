@@ -1,6 +1,7 @@
 package com.yelf42.cropcritters.blocks;
 
 import com.mojang.serialization.MapCodec;
+import com.yelf42.cropcritters.CropCritters;
 import com.yelf42.cropcritters.registry.ModBlocks;
 import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -17,7 +18,6 @@ import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import org.jetbrains.annotations.Nullable;
-import com.yelf42.cropcritters.config.ConfigManager;
 
 public class MazewoodSaplingBlock extends BaseEntityBlock implements BonemealableBlock {
     public static final MapCodec<MazewoodSaplingBlock> CODEC = simpleCodec(MazewoodSaplingBlock::new);
@@ -26,7 +26,7 @@ public class MazewoodSaplingBlock extends BaseEntityBlock implements Bonemealabl
 
     public MazewoodSaplingBlock(Properties settings) {
         super(settings);
-        this.registerDefaultState(this.stateDefinition.any().setValue(this.getSpreadProperty(), ConfigManager.CONFIG.mazewoodSpread));
+        this.registerDefaultState(this.stateDefinition.any().setValue(this.getSpreadProperty(), CropCritters.CONFIG.mazewoodSpread));
     }
 
     @Override

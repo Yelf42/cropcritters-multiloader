@@ -1,5 +1,7 @@
 package com.yelf42.cropcritters.entity;
 
+import com.mojang.datafixers.util.Pair;
+import com.yelf42.cropcritters.entity.goals.TrampleTargetWorkGoal;
 import net.minecraft.util.FastColor;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
 import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
@@ -8,7 +10,6 @@ import net.minecraft.world.entity.ai.goal.RemoveBlockGoal;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.CropBlock;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -25,7 +26,6 @@ import net.minecraft.core.particles.ColorParticleOption;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.util.Tuple;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.Level;
@@ -40,7 +40,7 @@ import static net.minecraft.world.level.block.Block.pushEntitiesUp;
 
 public class PoisonousPotatoCritterEntity extends AbstractCropCritterEntity implements Enemy {
 
-    private static final ColorParticleOption PARTICLE_EFFECT = ColorParticleOption.create(ParticleTypes.ENTITY_EFFECT, FastColor.ABGR32.color(255, 8889187));
+    private static final ColorParticleOption PARTICLE_EFFECT = ColorParticleOption.create(ParticleTypes.ENTITY_EFFECT, FastColor.ARGB32.color(255, 8889187));
 
     private static final Predicate<Entity> POISON_PREDICATE = (entity) -> {
         if (entity instanceof Player playerEntity) return !playerEntity.isCreative();
@@ -59,7 +59,7 @@ public class PoisonousPotatoCritterEntity extends AbstractCropCritterEntity impl
     protected void registerGoals() {
         this.goalSelector.addGoal(0, new FloatGoal(this));
         this.goalSelector.addGoal(4, new DestroyEggGoal(this, (double)1.0F, 3));
-        this.targetWorkGoal = new TargetWorkGoal();
+        this.targetWorkGoal = new TrampleTargetWorkGoal(this);
         this.goalSelector.addGoal(8, this.targetWorkGoal);
         this.goalSelector.addGoal(12, new RandomStrollGoal(this, 0.8));
         this.goalSelector.addGoal(20, new RandomLookAroundGoal(this));
@@ -71,18 +71,8 @@ public class PoisonousPotatoCritterEntity extends AbstractCropCritterEntity impl
     }
 
     @Override
-    protected Predicate<BlockState> getTargetBlockFilter() {
-        return (blockState -> (blockState.getBlock() instanceof CropBlock));
-    }
-
-    @Override
-    protected int getTargetOffset() {
-        return 0;
-    }
-
-    @Override
-    protected Tuple<Item, Integer> getLoot() {
-        return new Tuple<>(Items.POISONOUS_POTATO, 2);
+    protected Pair<Item, Integer> getLoot() {
+        return new Pair<>(Items.POISONOUS_POTATO, 2);
     }
 
     @Override
@@ -93,16 +83,6 @@ public class PoisonousPotatoCritterEntity extends AbstractCropCritterEntity impl
     @Override
     protected int resetTicksUntilCanWork() {
         return resetTicksUntilCanWork(this.lastTargetMature ? Mth.nextInt(this.random, 900, 1200) : Mth.nextInt(this.random, 400, 600));
-    }
-
-    @Override
-    public void completeTargetGoal() {
-        if (this.level().isClientSide() || this.targetPos == null) return;
-        BlockState target = this.level().getBlockState(this.targetPos);
-        this.jumpFromGround();
-        this.destroyFarmland = 17;
-        this.destroyFarmlandPos = this.targetPos.below();
-        this.lastTargetMature = (target.getBlock() instanceof CropBlock cropBlock && cropBlock.isMaxAge(target));
     }
 
     @Override
@@ -119,6 +99,30 @@ public class PoisonousPotatoCritterEntity extends AbstractCropCritterEntity impl
     @Override
     public boolean canBeAffected(MobEffectInstance effect) {
         return !effect.is(MobEffects.POISON) && super.canBeAffected(effect);
+    }
+
+    public boolean isLastTargetMature() {
+        return lastTargetMature;
+    }
+
+    public void setLastTargetMature(boolean lastTargetMature) {
+        this.lastTargetMature = lastTargetMature;
+    }
+
+    public int getDestroyFarmland() {
+        return destroyFarmland;
+    }
+
+    public void setDestroyFarmland(int destroyFarmland) {
+        this.destroyFarmland = destroyFarmland;
+    }
+
+    public BlockPos getDestroyFarmlandPos() {
+        return destroyFarmlandPos;
+    }
+
+    public void setDestroyFarmlandPos(BlockPos destroyFarmlandPos) {
+        this.destroyFarmlandPos = destroyFarmlandPos;
     }
 
     @Override
@@ -142,7 +146,7 @@ public class PoisonousPotatoCritterEntity extends AbstractCropCritterEntity impl
                 this.destroyFarmland--;
             }
         } else {
-            if (this.level().random.nextInt(10) != 0) return;
+            if (this.level().getRandom().nextInt(10) != 0) return;
             double x = this.getX() + (this.random.nextDouble() - 0.5) * this.getBbWidth();
             double y = this.getY() + this.getBbHeight() * 0.5;
             double z = this.getZ() + (this.random.nextDouble() - 0.5) * this.getBbWidth();
@@ -157,7 +161,7 @@ public class PoisonousPotatoCritterEntity extends AbstractCropCritterEntity impl
             if (this.isAlive()) {
                 for(LivingEntity mobEntity : serverWorld.getEntitiesOfClass(LivingEntity.class, this.getBoundingBox().inflate(0.3), POISON_PREDICATE)) {
                     if (mobEntity.isAlive()) {
-                        this.sting(serverWorld, mobEntity);
+                        this.sting(mobEntity);
                     }
                 }
             }
@@ -165,7 +169,7 @@ public class PoisonousPotatoCritterEntity extends AbstractCropCritterEntity impl
 
     }
 
-    private void sting(ServerLevel world, LivingEntity target) {
+    private void sting(LivingEntity target) {
         if (target.hurt(this.damageSources().mobAttack(this), (float)(1))) {
             target.addEffect(new MobEffectInstance(MobEffects.POISON, 20 * 3, 0), this);
             this.playSound(ModSounds.ENTITY_CRITTER_EVIL_STING, 1.0F, 1.0F);
@@ -182,7 +186,7 @@ public class PoisonousPotatoCritterEntity extends AbstractCropCritterEntity impl
         }
 
         public void playBreakSound(Level world, BlockPos pos) {
-            world.playSound(null, pos, SoundEvents.TURTLE_EGG_BREAK, SoundSource.BLOCKS, 0.7F, 0.9F + world.random.nextFloat() * 0.2F);
+            world.playSound(null, pos, SoundEvents.TURTLE_EGG_BREAK, SoundSource.BLOCKS, 0.7F, 0.9F + world.getRandom().nextFloat() * 0.2F);
         }
 
         public double acceptedDistance() {

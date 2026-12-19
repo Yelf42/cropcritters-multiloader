@@ -1,6 +1,7 @@
 package com.yelf42.cropcritters.entity;
 
-import com.yelf42.cropcritters.CropCritters;
+import com.mojang.datafixers.util.Pair;
+import com.yelf42.cropcritters.entity.goals.NetherWartTargetWorkGoal;
 import net.minecraft.util.FastColor;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -18,10 +19,9 @@ import net.minecraft.world.item.Items;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.particles.ColorParticleOption;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.util.Tuple;
 import net.minecraft.core.BlockPos;
-import net.minecraft.world.level.block.*;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.level.BlockGetter;
@@ -29,13 +29,10 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.Explosion;
 import net.minecraft.world.level.ExplosionDamageCalculator;
 import com.yelf42.cropcritters.registry.ModBlocks;
-import com.yelf42.cropcritters.registry.ModParticles;
-
-import java.util.function.Predicate;
 
 public class NetherWartCritterEntity extends AbstractCropCritterEntity {
 
-    private static final ColorParticleOption PARTICLE_EFFECT = ColorParticleOption.create(ParticleTypes.ENTITY_EFFECT, FastColor.ABGR32.color(255, 16073282));
+    private static final ColorParticleOption PARTICLE_EFFECT = ColorParticleOption.create(ParticleTypes.ENTITY_EFFECT, FastColor.ARGB32.color(255, 16073282));
     private static final int GO_CRAZY = 400;
     private static final EntityDataAccessor<Integer> LIFESPAN = SynchedEntityData.defineId(NetherWartCritterEntity.class, EntityDataSerializers.INT);
 
@@ -53,6 +50,13 @@ public class NetherWartCritterEntity extends AbstractCropCritterEntity {
         super(entityType, world);
     }
 
+    @Override
+    protected void registerGoals() {
+        super.registerGoals();
+        this.targetWorkGoal = new NetherWartTargetWorkGoal(this);
+        this.goalSelector.addGoal(8, this.targetWorkGoal);
+    }
+
     public static AttributeSupplier.Builder createAttributes() {
         return Mob.createMobAttributes()
                 .add(Attributes.MAX_HEALTH, 6)
@@ -68,45 +72,13 @@ public class NetherWartCritterEntity extends AbstractCropCritterEntity {
     }
 
     @Override
-    protected Predicate<BlockState> getTargetBlockFilter() {
-        return (blockState -> blockState.is(Blocks.SOUL_SOIL)
-                                        || blockState.is((Blocks.SOUL_SAND))
-                                        || blockState.is(ModBlocks.SOUL_FARMLAND)
-                                        || blockState.is(Blocks.BLACKSTONE));
-    }
-
-    @Override
-    public boolean isAttractive(BlockPos pos) {
-        BlockState target = this.level().getBlockState(pos);
-        BlockState above = this.level().getBlockState(pos.above());
-        return this.getTargetBlockFilter().test(target) && (above.isAir() || (above.getBlock() instanceof BushBlock && !above.hasProperty(DoublePlantBlock.HALF) && !(above.getBlock() instanceof NetherWartBlock)));
-    }
-
-    @Override
-    protected  int getTargetOffset() {return 1;}
-
-    @Override
-    public void completeTargetGoal() {
-        if (this.targetPos == null) return;
-        BlockState target = this.level().getBlockState(this.targetPos);
-        if (target.is(Blocks.SOUL_SAND) || target.is(Blocks.SOUL_SOIL) || target.is(ModBlocks.SOUL_FARMLAND)) {
-            this.playSound(SoundEvents.SOUL_SAND_PLACE, 1.0F, 1.0F);
-            this.level().setBlock(this.targetPos.above(), Blocks.NETHER_WART.defaultBlockState(), Block.UPDATE_ALL_IMMEDIATE);
-            ((ServerLevel)this.level()).sendParticles(ModParticles.SOUL_GLINT, this.targetPos.getX() + 0.5, this.targetPos.getY() + 1.0, this.targetPos.getZ() + 0.5, 10, 0.5, 0.5, 0.5, 0.0);
-            this.discard();
-        } else {
-            explode();
-        }
-    }
-
-    @Override
     protected boolean isHealingItem(ItemStack itemStack) {
         return itemStack.is(Items.NETHER_WART);
     }
 
     @Override
-    protected Tuple<Item, Integer> getLoot() {
-        return new Tuple<>(Items.NETHER_WART, 3);
+    protected Pair<Item, Integer> getLoot() {
+        return new Pair<>(Items.NETHER_WART, 3);
     }
 
     @Override
@@ -115,7 +87,7 @@ public class NetherWartCritterEntity extends AbstractCropCritterEntity {
     }
 
     @Override
-    protected boolean canWork() {
+    public boolean canWork() {
         return !this.isTrusting();
     }
 
@@ -126,7 +98,7 @@ public class NetherWartCritterEntity extends AbstractCropCritterEntity {
 
     @Override
     protected void tryTame(Player player) {
-        if (!isShaking()) super.tryTame(player);
+        if (!isShaking()) super.tryTame(null);
     }
 
     @Override
@@ -136,7 +108,7 @@ public class NetherWartCritterEntity extends AbstractCropCritterEntity {
             if (!this.isTrusting()) this.entityData.set(LIFESPAN, this.entityData.get(LIFESPAN) - 1);
             if (this.entityData.get(LIFESPAN) <= 0) explode();
         } else if (this.isShaking()) {
-            if (this.level().random.nextInt(8) != 0) return;
+            if (this.level().getRandom().nextInt(10) != 0) return;
             double x = this.getX() + (this.random.nextDouble() - 0.5) * this.getBbWidth();
             double y = this.getY() + this.getBbHeight() * 0.5;
             double z = this.getZ() + (this.random.nextDouble() - 0.5) * this.getBbWidth();
@@ -144,7 +116,7 @@ public class NetherWartCritterEntity extends AbstractCropCritterEntity {
         }
     }
 
-    private void explode() {
+    public void explode() {
         if (this.level() instanceof ServerLevel serverWorld) {
             Vec3 p = this.position();
             serverWorld.explode(this, Explosion.getDefaultDamageSource(this.level(), this), BURST, p.x, p.y, p.z, 1.5F, false, Level.ExplosionInteraction.MOB);
@@ -156,7 +128,7 @@ public class NetherWartCritterEntity extends AbstractCropCritterEntity {
                             serverWorld.setBlock(pos, Blocks.SOUL_SAND.defaultBlockState(), Block.UPDATE_CLIENTS);
                         }
                         if (serverWorld.getBlockState(pos).is(ModBlocks.WITHERING_SPITEWEED)) {
-                            this.level().levelEvent(null, 2001, this.targetPos, Block.getId(this.level().getBlockState(this.targetPos)));
+                            this.level().levelEvent(2001, this.targetPos, Block.getId(this.level().getBlockState(this.targetPos)));
                             serverWorld.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
                         }
                     }

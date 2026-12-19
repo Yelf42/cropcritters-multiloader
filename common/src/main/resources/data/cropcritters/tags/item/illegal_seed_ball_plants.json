@@ -1,0 +1,11 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:wither_rose",
+    "cropcritters:soul_rose",
+    {
+      "id": "#mysticalagriculture:seeds",
+      "required": false
+    }
+  ]
+}

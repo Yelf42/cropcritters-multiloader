@@ -69,17 +69,19 @@ public class CropCrittersNeoforgeClient {
         event.registerBlockEntityRenderer(ModBlockEntities.STRANGLE_FERN, StrangleFernBlockEntityRenderer::new);
 
         // Entity renderers
-        event.registerEntityRenderer(ModEntities.WHEAT_CRITTER, context -> new AbstractCritterRenderer(context, CropCritters.identifier("wheat_critter"), true));
+        event.registerEntityRenderer(ModEntities.WHEAT_CRITTER, context -> new AbstractCritterRenderer(context, CropCritters.identifier("wheat_critter"), true, true));
         event.registerEntityRenderer(ModEntities.MELON_CRITTER, context -> new AbstractCritterRenderer(context, CropCritters.identifier("melon_critter"), true));
         event.registerEntityRenderer(ModEntities.PUMPKIN_CRITTER, context -> new AbstractCritterRenderer(context, CropCritters.identifier("pumpkin_critter"), false));
-        event.registerEntityRenderer(ModEntities.POTATO_CRITTER, context -> new AbstractCritterRenderer(context, CropCritters.identifier("potato_critter"), true));
-        event.registerEntityRenderer(ModEntities.CARROT_CRITTER, context -> new AbstractCritterRenderer(context, CropCritters.identifier("carrot_critter"), true));
-        event.registerEntityRenderer(ModEntities.BEETROOT_CRITTER, context -> new AbstractCritterRenderer(context, CropCritters.identifier("beetroot_critter"), true));
+        event.registerEntityRenderer(ModEntities.POTATO_CRITTER, context -> new AbstractCritterRenderer(context, CropCritters.identifier("potato_critter"), true, true));
+        event.registerEntityRenderer(ModEntities.CARROT_CRITTER, context -> new AbstractCritterRenderer(context, CropCritters.identifier("carrot_critter"), true, true));
+        event.registerEntityRenderer(ModEntities.BEETROOT_CRITTER, context -> new AbstractCritterRenderer(context, CropCritters.identifier("beetroot_critter"), true, true));
         event.registerEntityRenderer(ModEntities.NETHER_WART_CRITTER, context -> new AbstractCritterRenderer(context, CropCritters.identifier("nether_wart_critter"), true));
         event.registerEntityRenderer(ModEntities.POISONOUS_POTATO_CRITTER, context -> new AbstractCritterRenderer(context, CropCritters.identifier("poisonous_potato_critter"), true));
         event.registerEntityRenderer(ModEntities.TORCHFLOWER_CRITTER, context -> new AbstractCritterRenderer(context, CropCritters.identifier("torchflower_critter"), true));
         event.registerEntityRenderer(ModEntities.PITCHER_CRITTER, context -> new AbstractCritterRenderer(context, CropCritters.identifier("pitcher_critter"), false));
-        event.registerEntityRenderer(ModEntities.COCOA_CRITTER, context -> new AbstractCritterRenderer(context, CropCritters.identifier("cocoa_critter"), false));
+        event.registerEntityRenderer(ModEntities.COCOA_CRITTER, context -> new AbstractCritterRenderer(context, CropCritters.identifier("cocoa_critter"), true, true));
+        event.registerEntityRenderer(ModEntities.GLOW_BERRY_CRITTER, context -> new AbstractCritterRenderer(context, CropCritters.identifier("glow_berry_critter"), false, false, true));
+        event.registerEntityRenderer(ModEntities.SWEET_BERRY_CRITTER, context -> new AbstractCritterRenderer(context, CropCritters.identifier("sweet_berry_critter"), true, true));
 
         // Projectile renderers
         event.registerEntityRenderer(ModEntities.SEED_BALL_PROJECTILE, ThrownItemRenderer::new);
@@ -99,6 +101,7 @@ public class CropCrittersNeoforgeClient {
         event.registerSpriteSet(ModParticles.LOST_SOUL_GLOW, SoulGlowParticle.LostSoulFactory::new);
         event.registerSpriteSet(ModParticles.SOUL_GLINT, SuspendedTownParticle.HappyVillagerProvider::new);
         event.registerSpriteSet(ModParticles.SOUL_GLINT_PLUME, SoulGlintPlumeParticle.Factory::new);
+        event.registerSpriteSet(ModParticles.GLOW_BERRY_GLOW, SoulGlowParticle.Factory::new);
     }
 
     public static class ClientPayloadHandler {

@@ -1,5 +1,7 @@
 package com.yelf42.cropcritters.entity;
 
+import com.mojang.datafixers.util.Pair;
+import com.yelf42.cropcritters.entity.goals.CritterTemptGoal;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.ai.goal.AvoidEntityGoal;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
@@ -8,7 +10,6 @@ import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
 import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
 import net.minecraft.world.entity.ai.goal.SitWhenOrderedToGoal;
 import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
-import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
@@ -16,7 +17,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.util.Tuple;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.ticks.TickPriority;
@@ -36,35 +36,26 @@ public class TorchflowerCritterEntity extends AbstractCropCritterEntity {
     }
 
     @Override
-    protected Predicate<BlockState> getTargetBlockFilter() {return null;}
-    @Override
-    protected int getTargetOffset() {return 0;}
-
-    @Override
-    protected Tuple<Item, Integer> getLoot() {
-        return new Tuple<>(Items.TORCHFLOWER, 1);
+    protected Pair<Item, Integer> getLoot() {
+        return new Pair<>(Items.TORCHFLOWER, 1);
     }
 
     @Override
-    protected boolean isHealingItem(ItemStack itemStack) {
-        return itemStack.is(Items.TORCHFLOWER) || itemStack.is(Items.TORCHFLOWER_SEEDS);
-    }
+    protected boolean isHealingItem(ItemStack itemStack) {return itemStack.is(Items.TORCHFLOWER) || itemStack.is(Items.TORCHFLOWER_SEEDS);}
 
     @Override
     protected int resetTicksUntilCanWork() {return 0;}
-    @Override
-    public void completeTargetGoal() {}
 
     @Override
     protected void registerGoals() {
-        net.minecraft.world.entity.ai.goal.TemptGoal temptGoal = new TemptGoal(this, 0.6, (stack) -> stack.is(ModItems.LOST_SOUL), true);
+        net.minecraft.world.entity.ai.goal.TemptGoal temptGoal = new CritterTemptGoal(this, 0.6, (stack) -> stack.is(ModItems.LOST_SOUL), true);
         this.goalSelector.addGoal(0, new FloatGoal(this));
         this.goalSelector.addGoal(1, new SitWhenOrderedToGoal(this));
         this.goalSelector.addGoal(2, temptGoal);
-        this.goalSelector.addGoal(6, new FollowOwnerGoal(this, (double)2.0F, 6.0F, 2.0F));
+        this.goalSelector.addGoal(6, new FollowOwnerGoal(this, 2.0F, 6.0F, 2.0F));
         this.goalSelector.addGoal(8, new AvoidEntityGoal<>(this, Animal.class, 10.0F, 1.6, 1.4, (entity) -> FARM_ANIMALS_FILTER.test(entity) && !this.isTrusting()));
         this.goalSelector.addGoal(8, new AvoidEntityGoal<>(this, Player.class, 10.0F, 1.6, 1.4, (entity) -> NOTICEABLE_PLAYER_FILTER.test(entity) && !this.isTrusting()));
-        this.goalSelector.addGoal(12, new WaterAvoidingRandomStrollGoal(this, (double)1.0F));
+        this.goalSelector.addGoal(12, new WaterAvoidingRandomStrollGoal(this, 1.0F));
         this.goalSelector.addGoal(20, new LookAtPlayerGoal(this, Player.class, 8.0F));
         this.goalSelector.addGoal(20, new RandomLookAroundGoal(this));
     }
@@ -74,7 +65,6 @@ public class TorchflowerCritterEntity extends AbstractCropCritterEntity {
         super.customServerAiStep();
         Level world = this.level();
         BlockPos pos = this.blockPosition().above();
-        if (pos.getCenter().distanceTo(this.position()) < 0.8) pos = pos.above();
         if (world.getBlockState(pos).isAir()) {
             world.setBlockAndUpdate(pos, ModBlocks.TORCHFLOWER_SPARK.defaultBlockState());
             world.scheduleTick(pos, ModBlocks.TORCHFLOWER_SPARK, 200, TickPriority.EXTREMELY_LOW);

@@ -4,7 +4,7 @@ import com.yelf42.cropcritters.registry.ModComponents;
 import com.yelf42.cropcritters.registry.ModItems;
 import net.minecraft.world.item.crafting.CustomRecipe;
 import net.minecraft.world.item.crafting.RecipeSerializer;
-import net.minecraft.world.level.block.CropBlock;
+import net.minecraft.world.level.block.BushBlock;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -44,7 +44,7 @@ public class SeedBallRecipe extends CustomRecipe {
 
     @Override
     public ItemStack assemble(CraftingInput input, HolderLookup.Provider registries) {
-        ItemStack result = new ItemStack(ModItems.SEED_BALL, 1);
+        ItemStack result = new ItemStack(ModItems.SEED_BALL, 8);
 
         List<ResourceLocation> usedSeeds = new ArrayList<>();
         int poisonousPotatoes = 0;
@@ -75,7 +75,9 @@ public class SeedBallRecipe extends CustomRecipe {
     }
 
     private static ResourceLocation validItem(ItemStack stack) {
-        if (stack.getItem() instanceof BlockItem blockItem && (stack.is(CropCritters.SEED_BALL_CROPS) || blockItem.getBlock() instanceof CropBlock)) {
+        if (!stack.is(CropCritters.ILLEGAL_SEED_BALL_PLANTS)
+                && stack.getItem() instanceof BlockItem blockItem
+                && blockItem.getBlock() instanceof BushBlock) {
             return BuiltInRegistries.BLOCK.getKey(blockItem.getBlock());
         }
         return null;

@@ -20,10 +20,7 @@ public class TillingBlockMapping extends SimpleJsonResourceReloadListener {
 
     public static final TillingBlockMapping CARROT_INSTANCE = new TillingBlockMapping("block_mappings/carrot_tilling");
 
-    public static final TillingBlockMapping POTATO_INSTANCE = new TillingBlockMapping("block_mappings/potato_tilling");
-
-    public static final TillingBlockMapping BEETROOT_INSTANCE = new TillingBlockMapping("block_mappings/beetroot_tilling");
-
+    public static final TillingBlockMapping HARROWING_INSTANCE = new TillingBlockMapping("block_mappings/harrowing");
 
     // Storage
     private final Map<ResourceLocation, ResourceLocation> blockToBlock = new HashMap<>();

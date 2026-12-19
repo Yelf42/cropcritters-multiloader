@@ -6,6 +6,11 @@
     },
 
     {
+      "from": "minecraft:coarse_dirt",
+      "to": "minecraft:dirt"
+    },
+
+    {
       "from": "farmersdelight:organic_compost",
       "to": "farmersdelight:rich_soil"
     },
@@ -41,5 +46,6 @@
       "from": "immersive_weathering:rooted_grassy_loam",
       "to": "immersive_weathering:loam"
     }
+
   ]
 }

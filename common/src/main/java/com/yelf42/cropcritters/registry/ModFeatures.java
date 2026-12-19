@@ -14,7 +14,6 @@ import net.minecraft.world.level.levelgen.feature.Feature;
 
 import java.util.function.BiConsumer;
 
-// TODO mixin to FeatureUtils#bootstrap to add the configured features
 public class ModFeatures {
 
     public static final Feature<NoneFeatureConfiguration> PUFFBOMB_BLOB_FEATURE = new PuffbombBlobFeature(NoneFeatureConfiguration.CODEC);

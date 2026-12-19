@@ -404,6 +404,12 @@
       }
     ]
   },
+  "entity_critter_jingle": {
+    "sounds": [
+      "cropcritters:entity/jingle"
+    ],
+    "subtitle": "subtitles.entity.glow_critter.jingle"
+  },
   "popper_pod_pop": {
     "subtitle" : "sounds.cropcritters.popper_pod_pop",
     "sounds" : [

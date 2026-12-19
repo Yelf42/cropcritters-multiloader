@@ -1,0 +1,48 @@
+{
+  "values": [
+    {
+      "id": "overweightfarming:overweight_beetroot_block",
+      "required": false
+    },
+    {
+      "id": "overweightfarming:overweight_carrot_block",
+      "required": false
+    },
+    {
+      "id": "overweightfarming:overweight_potato_block",
+      "required": false
+    },
+    {
+      "id": "overweightfarming:overweight_cocoa_block",
+      "required": false
+    },
+    {
+      "id": "overweightfarming:overweight_nether_wart_block",
+      "required": false
+    },
+    {
+      "id": "overweightfarming:overweight_apple_block",
+      "required": false
+    },
+    {
+      "id": "overweightfarming:overweight_golden_apple_block",
+      "required": false
+    },
+    {
+      "id": "overweightfarming:overweight_cabbage_block",
+      "required": false
+    },
+    {
+      "id": "overweightfarming:overweight_onion_block",
+      "required": false
+    },
+    {
+      "id": "overweightfarming:overweight_ginger_block",
+      "required": false
+    },
+    {
+      "id": "overweightfarming:overweight_kiwi_block",
+      "required": false
+    }
+  ]
+}

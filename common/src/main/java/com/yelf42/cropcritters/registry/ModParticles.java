@@ -34,6 +34,8 @@ public class ModParticles {
 
     public static final SimpleParticleType SOUL_GLINT_PLUME = registerSimple("soul_glint_plume_particle");
 
+    public static final SimpleParticleType GLOW_BERRY_GLOW = registerSimple("glow_berry_glow_particle");
+
     private static SimpleParticleType registerSimple(String name) {
         var simpleParticleType = Services.PLATFORM.simpleParticleType();
         REGISTERED_PARTICLES.put(name, simpleParticleType);
