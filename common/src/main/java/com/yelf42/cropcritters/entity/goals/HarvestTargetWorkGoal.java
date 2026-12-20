@@ -88,7 +88,6 @@ public class HarvestTargetWorkGoal extends TargetWorkGoal{
         if (!getTargetBlockFilter().test(state)) return;
 
         if (tryInteractHavest(world, targetPos, state)) return;
-        if (state.is(CropCritters.COCOA_INTERACT_HARVEST)) return;
 
         LootParams.Builder builder = (new LootParams.Builder(world)).withParameter(LootContextParams.ORIGIN, Vec3.atCenterOf(targetPos)).withParameter(LootContextParams.TOOL, ItemStack.EMPTY);
         List<ItemStack> items = state.getDrops(builder);
