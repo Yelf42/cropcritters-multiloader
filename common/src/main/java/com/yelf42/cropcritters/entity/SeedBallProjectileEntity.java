@@ -1,10 +1,13 @@
 package com.yelf42.cropcritters.entity;
 
+import com.yelf42.cropcritters.CropCritters;
+import com.yelf42.cropcritters.mixin.CropBlockAccessor;
 import com.yelf42.cropcritters.registry.ModEntities;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.projectile.ThrowableItemProjectile;
+import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -18,7 +21,6 @@ import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.core.BlockPos;
@@ -40,9 +42,9 @@ public class SeedBallProjectileEntity extends ThrowableItemProjectile {
         super(entityType, world);
     }
 
-    public SeedBallProjectileEntity(double x, double y, double z, Level world, ItemStack itemStack) {
+    public SeedBallProjectileEntity(double x, double y, double z, Level world, ItemStack stack) {
         super(ModEntities.SEED_BALL_PROJECTILE, x, y, z, world);
-        this.setItem(itemStack);
+        this.setItem(stack);
     }
 
     public SeedBallProjectileEntity(ServerLevel serverWorld, LivingEntity livingEntity, ItemStack itemStack) {
@@ -52,8 +54,8 @@ public class SeedBallProjectileEntity extends ThrowableItemProjectile {
 
     public SeedBallProjectileEntity(ServerLevel serverWorld, LivingEntity livingEntity, ItemStack itemStack, int range) {
         super(ModEntities.SEED_BALL_PROJECTILE, livingEntity, serverWorld);
-        this.setItem(itemStack);
         this.range = range;
+        this.setItem(itemStack);
     }
 
     @Override
@@ -131,6 +133,7 @@ public class SeedBallProjectileEntity extends ThrowableItemProjectile {
     protected void onInsideBlock(BlockState state) {
         Level world = this.level();
         if (!world.isClientSide()) {
+
             if (!state.blocksMotion()) return;
 
             List<ResourceLocation> crops = ModComponents.getSeedTypes(this.getItem()).seedTypes();
@@ -142,12 +145,28 @@ public class SeedBallProjectileEntity extends ThrowableItemProjectile {
             Iterable<BlockPos> iterable = BlockPos.withinManhattan(this.blockPosition(), this.range, 3, this.range);
             for(BlockPos blockPos : iterable) {
                 BlockState blockState = BuiltInRegistries.BLOCK.get(crops.get(this.random.nextInt(crops.size()))).defaultBlockState();
-                if ((world.random.nextInt(2) == 0 || blockPos == this.blockPosition()) && blockState.canSurvive(world, blockPos) && world.getBlockState(blockPos).isAir()) {
-                    world.setBlockAndUpdate(blockPos, blockState);
+                BlockState replacing = world.getBlockState(blockPos);
+                if ((world.getRandom().nextInt(2) == 0 || blockPos == this.blockPosition())
+                        && configCanSurvive(blockState, blockPos, world)
+                        && (replacing.isAir() || replacing.getFluidState().isSource())
+                        && blockState.getFluidState().getType() == replacing.getFluidState().getType()) {
+                    if (blockState.getBlock() instanceof DoublePlantBlock) {
+                        DoublePlantBlock.placeAt(world, blockState, blockPos, Block.UPDATE_ALL);
+                    } else {
+                        world.setBlockAndUpdate(blockPos, blockState);
+                    }
                 }
             }
             world.broadcastEntityEvent(this, (byte)3);
             this.discard();
         }
+    }
+
+    // MAKE SURE strictCropPlacement ALLOWS PLACING ON SOUL_FARMLAND
+    private boolean configCanSurvive(BlockState blockState, BlockPos blockPos, Level world) {
+        if (CropCritters.CONFIG.strictCropPlacement && blockState.getBlock() instanceof CropBlock cropBlock) {
+            return ((CropBlockAccessor) cropBlock).invokeMayPlaceOn(world.getBlockState(blockPos.below()), world, blockPos.below());
+        }
+        return blockState.canSurvive(world, blockPos);
     }
 }

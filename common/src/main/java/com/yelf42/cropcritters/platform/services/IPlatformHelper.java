@@ -1,5 +1,6 @@
 package com.yelf42.cropcritters.platform.services;
 
+import com.mojang.authlib.GameProfile;
 import com.yelf42.cropcritters.area_affectors.AffectorPositions;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
@@ -9,6 +10,7 @@ import net.minecraft.core.particles.ParticleType;
 import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
@@ -65,4 +67,6 @@ public interface IPlatformHelper {
 
     void sendParticleRingToNearbyPlayers(ServerLevel world, Vec3 center, float radius, int count);
     void sendWaterSpray(ServerLevel world, Vec3 pos, Vec3 dir);
+
+    ServerPlayer getFakePlayer(ServerLevel level, GameProfile owner);
 }

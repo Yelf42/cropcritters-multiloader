@@ -1,7 +1,7 @@
 package com.yelf42.cropcritters;
 
 import com.yelf42.cropcritters.area_affectors.AffectorPositions;
-import com.yelf42.cropcritters.config.ConfigManager;
+import com.yelf42.cropcritters.config.CropCrittersConfig;
 import com.yelf42.cropcritters.platform.Services;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
@@ -19,6 +19,7 @@ public class CropCritters {
     public static final String MOD_NAME = "Crop Critters";
     public static final Logger LOGGER = LoggerFactory.getLogger(MOD_NAME);
     public static final String[] INT_TO_ROMAN = {" ", " I", " II", " III", " IV", " V", " VI", " VII", " VIII", " IX", " X"};
+    public static CropCrittersConfig CONFIG;
 
     // TAGS
     public static final TagKey<EntityType<?>> WITHERING_SPITEWEED_IMMUNE = TagKey.create(Registries.ENTITY_TYPE, identifier( "withering_spiteweed_immune"));
@@ -43,17 +44,13 @@ public class CropCritters {
     public static final TagKey<Block> IMMUNE_PLANTS = TagKey.create(Registries.BLOCK, identifier( "immune_plants"));
     public static final TagKey<Block> SNOW_FALL_KILLS = TagKey.create(Registries.BLOCK, identifier( "snow_fall_kills"));
     public static final TagKey<Block> GROWS_NETHER_WEEDS = TagKey.create(Registries.BLOCK, identifier( "grows_nether_weeds"));
+    public static final TagKey<Block> CHOPPABLE_BLOCKS = TagKey.create(Registries.BLOCK, identifier( "choppable_blocks"));
+    public static final TagKey<Block> COCOA_INTERACT_HARVEST = TagKey.create(Registries.BLOCK, identifier( "cocoa_interact_harvest"));
 
-    public static final TagKey<Item> SEED_BALL_CROPS = TagKey.create(Registries.ITEM, identifier( "seed_ball_crops"));
+    public static final TagKey<Item> ILLEGAL_SEED_BALL_PLANTS = TagKey.create(Registries.ITEM, identifier( "illegal_seed_ball_plants"));
 
     public static void init() {
-
-        LOGGER.info("Hello from Common init on {}! we are currently in a {} environment!", Services.PLATFORM.getPlatformName(), Services.PLATFORM.getEnvironmentName());
-
-        if (Services.PLATFORM.isModLoaded("cropcritters")) {
-            ConfigManager.setConfigPath(Services.PLATFORM.getConfigPath());
-            ConfigManager.load();
-        }
+        CONFIG = CropCrittersConfig.createToml(Services.PLATFORM.getConfigPath(), "", "crop-critters-config-2", CropCrittersConfig.class);
     }
 
     public static ResourceLocation identifier(String path) {

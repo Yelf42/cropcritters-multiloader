@@ -1,0 +1,116 @@
+package com.yelf42.cropcritters.entity;
+
+import com.mojang.datafixers.util.Pair;
+import com.yelf42.cropcritters.entity.goals.*;
+import com.yelf42.cropcritters.registry.ModItems;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.util.Mth;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.TamableAnimal;
+import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.goal.FloatGoal;
+import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
+import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.Level;
+import software.bernie.geckolib.core.animation.AnimatableManager;
+import software.bernie.geckolib.core.animation.AnimationController;
+import software.bernie.geckolib.core.animation.RawAnimation;
+import software.bernie.geckolib.constant.DefaultAnimations;
+
+public class GlowBerryCritterEntity extends AbstractCropCritterEntity {
+
+    public static final RawAnimation DANCE = RawAnimation.begin().thenPlay("dance");
+    private DanceGoal danceGoal;
+
+    private static final EntityDataAccessor<Boolean> DATA_DANCING =
+            SynchedEntityData.defineId(GlowBerryCritterEntity.class, EntityDataSerializers.BOOLEAN);
+
+    public GlowBerryCritterEntity(EntityType<? extends TamableAnimal> entityType, Level world) {
+        super(entityType, world);
+    }
+
+    @Override
+    public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
+        controllers.add(new AnimationController<>(this, "Movement", 0, state -> {
+            RawAnimation nextAnimation = this.isDancing()
+                    ? DANCE
+                    : state.isMoving()
+                    ? DefaultAnimations.WALK
+                    : DefaultAnimations.IDLE;
+
+            return state.setAndContinue(nextAnimation);
+        }));
+    }
+
+    @Override
+    protected void registerGoals() {
+        net.minecraft.world.entity.ai.goal.TemptGoal temptGoal = new CritterTemptGoal(this, 0.6, false);
+        this.goalSelector.addGoal(0, new FloatGoal(this));
+        this.goalSelector.addGoal(2, temptGoal);
+        this.danceGoal = new DanceGoal(this);
+        this.goalSelector.addGoal(8, this.danceGoal);
+        this.goalSelector.addGoal(12, new CritterWanderGoal(this));
+        this.goalSelector.addGoal(20, new LookAtPlayerGoal(this, Player.class, 8.0F));
+        this.goalSelector.addGoal(20, new RandomLookAroundGoal(this));
+    }
+
+    public static AttributeSupplier.Builder createAttributes() {
+        return Mob.createMobAttributes()
+                .add(Attributes.MAX_HEALTH, 8)
+                .add(Attributes.MOVEMENT_SPEED, 0.5)
+                .add(Attributes.ATTACK_DAMAGE, 1)
+                .add(Attributes.FOLLOW_RANGE, 10);
+    }
+
+    @Override
+    protected void defineSynchedData() {
+        super.defineSynchedData();
+        this.entityData.define(DATA_DANCING, false);
+    }
+
+    public boolean isDancing() {
+        return this.entityData.get(DATA_DANCING);
+    }
+
+    public void setDancing(boolean dancing) {
+        this.entityData.set(DATA_DANCING, dancing);
+    }
+
+    @Override
+    protected boolean isHealingItem(ItemStack itemStack) {
+        return itemStack.is(Items.GLOW_BERRIES);
+    }
+
+    @Override
+    protected int resetTicksUntilCanWork() {
+        return resetTicksUntilCanWork(Mth.nextInt(this.random, 500, 700));
+    }
+
+    public void resetTicksUntilCanDance(int leftoverTicks) {
+        this.setTicksUntilCanWork(resetTicksUntilCanWork() - leftoverTicks);
+    }
+
+    @Override
+    protected Pair<Item, Integer> getLoot() {
+        return new Pair<>(Items.GLOW_BERRIES, 5);
+    }
+
+    @Override
+    public boolean hurt(DamageSource source, float amount) {
+        if (this.isInvulnerableTo(source)) {
+            return false;
+        } else {
+            this.danceGoal.cancel();
+            return super.hurt(source, amount);
+        }
+    }
+}

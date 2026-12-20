@@ -41,6 +41,8 @@ public class CropCrittersForge {
 
     public CropCrittersForge() {
 
+        CropCritters.init();
+
         CropCrittersForge.eventBus = FMLJavaModLoadingContext.get().getModEventBus();;
 
         ForgePlatformHelper.register(eventBus, MinecraftForge.EVENT_BUS);
@@ -91,8 +93,6 @@ public class CropCrittersForge {
 
         MinecraftForge.EVENT_BUS.addListener(this::registerOnReloadMappings);
 
-        CropCritters.init();
-
     }
 
     public static <T> void bind(ResourceKey<Registry<T>> registry, Consumer<BiConsumer<T, ResourceLocation>> source) {
@@ -127,6 +127,8 @@ public class CropCrittersForge {
         event.put(ModEntities.TORCHFLOWER_CRITTER, TorchflowerCritterEntity.createAttributes().build());
         event.put(ModEntities.PITCHER_CRITTER, PitcherCritterEntity.createAttributes().build());
         event.put(ModEntities.COCOA_CRITTER, CocoaCritterEntity.createAttributes().build());
+        event.put(ModEntities.GLOW_BERRY_CRITTER, GlowBerryCritterEntity.createAttributes().build());
+        event.put(ModEntities.SWEET_BERRY_CRITTER, SweetBerryCritterEntity.createAttributes().build());
     }
 
     private void registerCompostable() {
@@ -151,8 +153,7 @@ public class CropCrittersForge {
 
     public void registerOnReloadMappings(AddReloadListenerEvent event) {
         event.addListener(TillingBlockMapping.CARROT_INSTANCE);
-        event.addListener(TillingBlockMapping.POTATO_INSTANCE);
-        event.addListener(TillingBlockMapping.BEETROOT_INSTANCE);
+        event.addListener(TillingBlockMapping.HARROWING_INSTANCE);
         event.addListener(FarmlandDegradationMapping.INSTANCE);
     }
 }

@@ -3,7 +3,7 @@
   "values": [
     "minecraft:enderman",
     "minecraft:endermite",
-    "#minecraft:undead",
+    "#cropcritters:undead",
     "#cropcritters:crop_critters"
   ]
 }

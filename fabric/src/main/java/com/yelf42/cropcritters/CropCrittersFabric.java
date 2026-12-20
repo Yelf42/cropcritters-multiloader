@@ -43,6 +43,8 @@ public class CropCrittersFabric implements ModInitializer {
     @Override
     public void onInitialize() {
 
+        CropCritters.init();
+
         bind(BuiltInRegistries.MOB_EFFECT, ModEffects::register);
 
         bind(BuiltInRegistries.PARTICLE_TYPE, ModParticles::register);
@@ -72,8 +74,6 @@ public class CropCrittersFabric implements ModInitializer {
         registerFuel();
 
         registerOnReloadMappings();
-
-        CropCritters.init();
 
         CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> {
             dispatcher.register(Commands.literal("test_soul_rose")
@@ -107,6 +107,8 @@ public class CropCrittersFabric implements ModInitializer {
         FabricDefaultAttributeRegistry.register(ModEntities.TORCHFLOWER_CRITTER, TorchflowerCritterEntity.createAttributes());
         FabricDefaultAttributeRegistry.register(ModEntities.PITCHER_CRITTER, PitcherCritterEntity.createAttributes());
         FabricDefaultAttributeRegistry.register(ModEntities.COCOA_CRITTER, CocoaCritterEntity.createAttributes());
+        FabricDefaultAttributeRegistry.register(ModEntities.GLOW_BERRY_CRITTER, GlowBerryCritterEntity.createAttributes());
+        FabricDefaultAttributeRegistry.register(ModEntities.SWEET_BERRY_CRITTER, SweetBerryCritterEntity.createAttributes());
     }
 
     private void registerCompostable() {
@@ -135,8 +137,7 @@ public class CropCrittersFabric implements ModInitializer {
 
     private void registerOnReloadMappings() {
         registerReloadListener(CropCritters.identifier("block_mappings/carrot_tilling"), TillingBlockMapping.CARROT_INSTANCE);
-        registerReloadListener(CropCritters.identifier("block_mappings/potato_tilling"), TillingBlockMapping.POTATO_INSTANCE);
-        registerReloadListener(CropCritters.identifier("block_mappings/beetroot_tilling"), TillingBlockMapping.BEETROOT_INSTANCE);
+        registerReloadListener(CropCritters.identifier("block_mappings/harrowing"), TillingBlockMapping.HARROWING_INSTANCE);
         registerReloadListener(CropCritters.identifier("block_mappings/farmland_degradation"), FarmlandDegradationMapping.INSTANCE);
     }
 

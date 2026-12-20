@@ -2,6 +2,7 @@ package com.yelf42.cropcritters.registry;
 
 import com.yelf42.cropcritters.CropCritters;
 import com.yelf42.cropcritters.blocks.*;
+import com.yelf42.cropcritters.items.StrangleFernSporesItem;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.food.FoodProperties;
@@ -18,6 +19,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 import java.util.LinkedHashMap;
 import java.util.function.BiConsumer;
+import java.util.function.BiFunction;
 import java.util.function.Function;
 import java.util.function.IntFunction;
 import java.util.stream.IntStream;
@@ -32,6 +34,15 @@ public class ModBlocks {
     }
     private static ResourceKey<Block> vanillaBlockId(String name) {
         return ResourceKey.create(Registries.BLOCK, CropCritters.identifier(name));
+    }
+
+    public static Block register(String name, Function<BlockBehaviour.Properties, Block> factory, BlockBehaviour.Properties settings, BiFunction<Block, Item.Properties, Item> itemFactory, Item.Properties itemProperties) {
+        var block = factory.apply(settings);
+        REGISTERED_BLOCKS.put(name, block);
+
+        var item = itemFactory.apply(block, itemProperties);
+        REGISTERED_BLOCK_ITEMS.put(name, item);
+        return block;
     }
 
     public static Block register(String name, Function<BlockBehaviour.Properties, Block> factory, BlockBehaviour.Properties settings, Item.Properties itemSettings) {
@@ -71,6 +82,18 @@ public class ModBlocks {
                     .mapColor(MapColor.COLOR_BROWN)
                     .strength(0.5F)
                     .sound(SoundType.SOUL_SOIL),
+            true
+    );
+
+    public static final Block LOST_SOUL_BLOCK = register(
+            "lost_soul_block",
+            LostSoulBlock::new,
+            BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_LIGHT_BLUE)
+                    .randomTicks()
+                    .lightLevel(state -> state.getOptionalValue(LostSoulBlock.ACTIVE).orElse(false) ? 12 : 0)
+                    .instabreak()
+                    .sound(SoundType.AMETHYST),
             true
     );
 
@@ -164,7 +187,8 @@ public class ModBlocks {
                     .strength(0.4f)
                     .sound(SoundType.SWEET_BERRY_BUSH)
                     .pushReaction(PushReaction.DESTROY),
-            true
+            StrangleFernSporesItem::new,
+            new Item.Properties()
     );
 
     public static final Block POPPER_PLANT = register(

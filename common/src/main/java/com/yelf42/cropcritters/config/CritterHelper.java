@@ -1,5 +1,6 @@
 package com.yelf42.cropcritters.config;
 
+import com.yelf42.cropcritters.CropCritters;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.state.BlockState;
@@ -26,6 +27,8 @@ public class CritterHelper {
             output = ModEntities.MELON_CRITTER.create(world);
         } else if (state.is(Blocks.COCOA) && state.getOptionalValue(CocoaBlock.AGE).orElse(0) >= 2) {
             output = ModEntities.COCOA_CRITTER.create(world);
+        } else if (state.is(Blocks.CAVE_VINES) && state.getOptionalValue(CaveVines.BERRIES).orElse(false)) {
+            output = ModEntities.GLOW_BERRY_CRITTER.create(world);
         } else if (state.getBlock() instanceof BushBlock) {
             if (state.is(Blocks.PITCHER_PLANT) || (state.is(Blocks.PITCHER_CROP) && state.getOptionalValue(PitcherCropBlock.AGE).orElse(0) >= 4)) {
                 output = ModEntities.PITCHER_CRITTER.create(world);
@@ -69,7 +72,7 @@ public class CritterHelper {
         BlockState soulCheck = world.getBlockState(pos.below());
         boolean soulCheckBl = soulCheck.is(Blocks.SOUL_SOIL) || soulCheck.is(Blocks.SOUL_SAND) || soulCheck.is(ModBlocks.SOUL_FARMLAND);
         boolean airCheck = world.getBlockState(pos.above()).isAir();
-        int spawnChance = ConfigManager.CONFIG.critterSpawnChance;
+        int spawnChance = CropCritters.CONFIG.critterSpawnChance;
         spawnChance *= (soulCheckBl) ? 2 : 1;
         if (airCheck && random.nextInt(100) + 1 < spawnChance) {
             if (state.is(Blocks.WHEAT)) {

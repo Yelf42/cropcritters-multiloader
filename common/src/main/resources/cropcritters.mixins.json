@@ -21,7 +21,6 @@
     "ShearsDispenserBehaviourMixin",
     "ShearsItemMixin",
     "StemBlockMixin",
-    "VegetationBlockMixin",
     "WalkNodeEvaluatorMixin"
   ],
   "client": [

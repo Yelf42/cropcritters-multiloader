@@ -52,6 +52,18 @@ repositories {
         name = 'BlameJared'
         url = 'https://maven.blamejared.com'
     }
+
+    exclusiveContent {
+        forRepository {
+            maven {
+                url = "https://repo.sleeping.town/"
+            }
+        }
+
+        filter {
+            includeGroup("folk.sisby")
+        }
+    }
 }
 
 // Declare capabilities on the outgoing configurations.

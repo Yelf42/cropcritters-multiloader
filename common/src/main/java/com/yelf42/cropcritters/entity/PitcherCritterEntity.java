@@ -1,15 +1,17 @@
 package com.yelf42.cropcritters.entity;
 
+import com.mojang.datafixers.util.Pair;
+import com.yelf42.cropcritters.entity.goals.CritterTemptGoal;
+import com.yelf42.cropcritters.entity.goals.CritterWanderGoal;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
 import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
 import net.minecraft.world.entity.ai.goal.OcelotAttackGoal;
 import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
-import net.minecraft.world.entity.ai.goal.RandomStrollGoal;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
-import net.minecraft.world.item.crafting.Ingredient;
-import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.animal.Bee;
+import net.minecraft.world.entity.animal.Pufferfish;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
@@ -17,25 +19,22 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.animal.allay.Allay;
-import net.minecraft.world.entity.animal.Bee;
-import net.minecraft.world.entity.animal.Pufferfish;
 import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.util.Tuple;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.level.Level;
-import software.bernie.geckolib.constant.DefaultAnimations;
 import com.yelf42.cropcritters.registry.ModItems;
 import com.yelf42.cropcritters.registry.ModSounds;
 import software.bernie.geckolib.core.animation.AnimatableManager;
 import software.bernie.geckolib.core.animation.AnimationController;
-import software.bernie.geckolib.core.animation.RawAnimation;
 import software.bernie.geckolib.core.object.PlayState;
+import software.bernie.geckolib.core.animation.RawAnimation;
+import software.bernie.geckolib.constant.DefaultAnimations;
 
 import java.util.function.Predicate;
 
@@ -75,18 +74,18 @@ public class PitcherCritterEntity extends AbstractCropCritterEntity {
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllerRegistrar) {
         controllerRegistrar.add(DefaultAnimations.genericWalkIdleController(this),
-                new AnimationController<>(this,"eat_controller", animTest -> PlayState.STOP)
-                .triggerableAnim("eat", EAT));
+                new AnimationController<>(this, "eat_controller", animTest -> PlayState.STOP)
+                        .triggerableAnim("eat", EAT));
     }
 
     @Override
     protected void registerGoals() {
-        net.minecraft.world.entity.ai.goal.TemptGoal temptGoal = new TemptGoal(this, 0.6, Ingredient.of(ModItems.LOST_SOUL), false);
+        net.minecraft.world.entity.ai.goal.TemptGoal temptGoal = new CritterTemptGoal(this, 0.6, false);
         this.goalSelector.addGoal(0, new FloatGoal(this));
         this.goalSelector.addGoal(2, temptGoal);
-        this.targetSelector.addGoal(4, new EatTargetGoal());
+        this.goalSelector.addGoal(4, new NearestAttackableTargetGoal<>(this, LivingEntity.class, 0, true, true, CAN_EAT));
         this.goalSelector.addGoal(4, new OcelotAttackGoal(this));
-        this.goalSelector.addGoal(12, new CritterWanderGoal());
+        this.goalSelector.addGoal(12, new CritterWanderGoal(this));
         this.goalSelector.addGoal(20, new LookAtPlayerGoal(this, Player.class, 8.0F));
         this.goalSelector.addGoal(20, new RandomLookAroundGoal(this));
     }
@@ -100,15 +99,8 @@ public class PitcherCritterEntity extends AbstractCropCritterEntity {
     }
 
     @Override
-    protected Predicate<BlockState> getTargetBlockFilter() {return null;}
-    @Override
-    protected int getTargetOffset() {return 0;}
-    @Override
-    public void completeTargetGoal() {}
-
-    @Override
-    protected Tuple<Item, Integer> getLoot() {
-        return new Tuple<>(Items.PITCHER_PLANT, 1);
+    protected Pair<Item, Integer> getLoot() {
+        return new Pair<>(Items.PITCHER_PLANT, 1);
     }
 
     @Override
@@ -120,7 +112,7 @@ public class PitcherCritterEntity extends AbstractCropCritterEntity {
         return resetTicksUntilCanWork(Mth.nextInt(this.random, 100, 200));
     }
     @Override
-    protected boolean canWork() {return true;}
+    public boolean canWork() {return true;}
 
     @Override
     public void tick() {
@@ -168,7 +160,7 @@ public class PitcherCritterEntity extends AbstractCropCritterEntity {
     private void consume(Level world, Entity target) {
         if (world.isClientSide()) return;
         if (target instanceof AbstractCropCritterEntity critter) {
-            critter.dropCustomDeathLoot(target.damageSources().genericKill(), 0, false);
+            critter.dropCustomDeathLoot(target.damageSources().genericKill(), 4 + this.getRandom().nextInt(3));
         } else {
             Vec3 pos = target.position();
             ItemEntity item = new ItemEntity(world, pos.x, pos.y, pos.z, new ItemStack(ModItems.STRANGE_FERTILIZER));
@@ -184,21 +176,5 @@ public class PitcherCritterEntity extends AbstractCropCritterEntity {
     public void die(DamageSource damageSource) {
         if (this.consumptionTarget != null) this.consumptionTarget.discard();
         super.die(damageSource);
-    }
-
-    class EatTargetGoal extends NearestAttackableTargetGoal<LivingEntity> {
-        EatTargetGoal() {
-            super(PitcherCritterEntity.this, LivingEntity.class, 0, true, true, CAN_EAT);
-        }
-
-        @Override
-        public boolean canUse() {
-            if (this.randomInterval > 0 && this.mob.getRandom().nextInt(this.randomInterval) != 0) {
-                return false;
-            } else {
-                this.findTarget();
-                return (this.target != null && CAN_EAT.test(this.target));
-            }
-        }
     }
 }

@@ -65,7 +65,7 @@ public class WeedHelper {
         // Count how many neighbours are the same type of crop
         // More identical crops increases chance of weed growth
         float monoCount = 1F;
-        if (ConfigManager.CONFIG.monoculturePenalize) {
+        if (CropCritters.CONFIG.monoculturePenalize) {
             for (int i = -1; i <= 1; i++) {
                 for (int j = -1; j <= 1; j++) {
                     if (i == j && j == 0) continue;
@@ -76,8 +76,8 @@ public class WeedHelper {
             // Quadratic penalty increase for monocultural practices
             monoCount = (monoCount * monoCount) / 8F;
         }
-        boolean growOverworldWeed = random.nextInt(100) + 1 < (float)ConfigManager.CONFIG.regularWeedChance + (monoCount);
-        boolean growNetherWeed = random.nextInt(100) + 1 < (float)ConfigManager.CONFIG.netherWeedChance + (monoCount);
+        boolean growOverworldWeed = random.nextInt(100) + 1 < (float)CropCritters.CONFIG.regularWeedChance + (monoCount);
+        boolean growNetherWeed = random.nextInt(100) + 1 < (float)CropCritters.CONFIG.netherWeedChance + (monoCount);
 
         // Break early, no weeds can grow
         if (!growOverworldWeed && !growNetherWeed) return;

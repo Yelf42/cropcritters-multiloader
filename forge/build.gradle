@@ -40,6 +40,10 @@ dependencies {
 
     modImplementation "software.bernie.geckolib:geckolib-forge-${minecraft_version}:${geckolib_version}"
     //implementation "com.eliotlash.mclib:mclib:20"
+
+    implementation 'folk.sisby:kaleido-config:0.3.3+1.3.2'
+    jarJar('folk.sisby:kaleido-config:0.3.3+1.3.2')
+    additionalRuntimeClasspath 'folk.sisby:kaleido-config:0.3.3+1.3.2'
 }
 
 

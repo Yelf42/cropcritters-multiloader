@@ -1,5 +1,6 @@
 package com.yelf42.cropcritters.platform;
 
+import com.mojang.authlib.GameProfile;
 import com.yelf42.cropcritters.CropCritters;
 import com.yelf42.cropcritters.area_affectors.AffectorPositions;
 import com.yelf42.cropcritters.platform.services.IPlatformHelper;
@@ -7,6 +8,7 @@ import com.yelf42.cropcritters.registry.ModPackets;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentTarget;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
+import net.fabricmc.fabric.api.entity.FakePlayer;
 import net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroup;
 import net.fabricmc.fabric.api.networking.v1.PacketByteBufs;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
@@ -126,5 +128,10 @@ public class FabricPlatformHelper implements IPlatformHelper {
                 ServerPlayNetworking.send(player, PARTICLE_RING_ID, buf);
             }
         }
+    }
+
+    @Override
+    public ServerPlayer getFakePlayer(ServerLevel level, GameProfile owner) {
+        return FakePlayer.get(level, owner);
     }
 }

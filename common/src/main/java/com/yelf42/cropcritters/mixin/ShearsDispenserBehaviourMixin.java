@@ -22,7 +22,7 @@ import com.yelf42.cropcritters.registry.ModItems;
 @Mixin(ShearsDispenseItemBehavior.class)
 public abstract class ShearsDispenserBehaviourMixin {
 
-    // TODO tryShearBeehive is a weird remapping, but should work
+    // tryShearBeehive is a weird remapping, but should work
     @Inject(method = "tryShearBeehive", at = @At("TAIL"), cancellable = true)
     private static void shearPopperPlant(ServerLevel world, BlockPos pos, CallbackInfoReturnable<Boolean> cir) {
         BlockState blockState = world.getBlockState(pos);

@@ -1,6 +1,6 @@
 package com.yelf42.cropcritters.blocks;
 
-import com.mojang.serialization.MapCodec;
+import com.yelf42.cropcritters.CropCritters;
 import com.yelf42.cropcritters.registry.ModBlocks;
 import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -16,7 +16,6 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
-import com.yelf42.cropcritters.config.ConfigManager;
 
 public class MazewoodSaplingBlock extends BaseEntityBlock implements BonemealableBlock {
     private static final VoxelShape SHAPE = ModBlocks.column(8.0F, 0.0F,8.0F);;
@@ -24,7 +23,7 @@ public class MazewoodSaplingBlock extends BaseEntityBlock implements Bonemealabl
 
     public MazewoodSaplingBlock(Properties settings) {
         super(settings);
-        this.registerDefaultState(this.stateDefinition.any().setValue(this.getSpreadProperty(), ConfigManager.CONFIG.mazewoodSpread));
+        this.registerDefaultState(this.stateDefinition.any().setValue(this.getSpreadProperty(), CropCritters.CONFIG.mazewoodSpread));
     }
 
     @Override

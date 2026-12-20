@@ -3,7 +3,6 @@ package com.yelf42.cropcritters;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import com.yelf42.cropcritters.config.ConfigManager;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderSet;
 import net.minecraft.world.level.biome.Biome;
@@ -50,14 +49,14 @@ public class BiomeModifiers {
             if (phase != Phase.ADD || !this.biomes.contains(biome)) return;
 
             boolean enabled = switch (configKey) {
-                case "dead_coral" -> ConfigManager.CONFIG.deadCoralGeneration;
-                case "thornweed" -> ConfigManager.CONFIG.thornweedGeneration;
-                case "waftgrass" -> ConfigManager.CONFIG.waftgrassGeneration;
-                case "spiteweed" -> ConfigManager.CONFIG.spiteweedGeneration;
-                case "strangle_fern" -> ConfigManager.CONFIG.strangleFernGeneration;
-                case "liverwort" -> ConfigManager.CONFIG.liverwortGeneration;
-                case "puffbomb" -> ConfigManager.CONFIG.puffbombGeneration;
-                case "soul_rose_hint" -> ConfigManager.CONFIG.soulRoseHintGeneration;
+                case "dead_coral" -> CropCritters.CONFIG.deadCoralGeneration;
+                case "thornweed" -> CropCritters.CONFIG.thornweedGeneration;
+                case "waftgrass" -> CropCritters.CONFIG.waftgrassGeneration;
+                case "spiteweed" -> CropCritters.CONFIG.spiteweedGeneration;
+                case "strangle_fern" -> CropCritters.CONFIG.strangleFernGeneration;
+                case "liverwort" -> CropCritters.CONFIG.liverwortGeneration;
+                case "puffbomb" -> CropCritters.CONFIG.puffbombGeneration;
+                case "soul_rose_hint" -> CropCritters.CONFIG.soulRoseHintGeneration;
                 default -> false;
             };
 

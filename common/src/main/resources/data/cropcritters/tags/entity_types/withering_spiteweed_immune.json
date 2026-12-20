@@ -1,7 +1,7 @@
 {
   "replace": false,
   "values": [
-    "#minecraft:undead",
+    "#cropcritters:undead",
     "#cropcritters:crop_critters"
   ]
 }

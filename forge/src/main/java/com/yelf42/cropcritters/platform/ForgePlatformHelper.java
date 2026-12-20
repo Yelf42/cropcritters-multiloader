@@ -1,5 +1,6 @@
 package com.yelf42.cropcritters.platform;
 
+import com.mojang.authlib.GameProfile;
 import com.mojang.datafixers.DSL;
 import com.mojang.serialization.DataResult;
 import com.yelf42.cropcritters.CropCritters;
@@ -23,6 +24,7 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.common.capabilities.*;
+import net.minecraftforge.common.util.FakePlayerFactory;
 import net.minecraftforge.common.util.INBTSerializable;
 import net.minecraftforge.common.util.LazyOptional;
 import net.minecraftforge.event.AttachCapabilitiesEvent;
@@ -45,7 +47,7 @@ public class ForgePlatformHelper implements IPlatformHelper {
             CapabilityManager.get(new CapabilityToken<>() {});
 
     private static final ResourceLocation AFFECTOR_POSITIONS_KEY =
-            new ResourceLocation(CropCritters.MOD_ID, "affector_positions");
+            CropCritters.identifier("affector_positions");
 
     // Mutable holder so we can swap the immutable AffectorPositions value
     public static class AffectorPositionsHolder implements INBTSerializable<Tag> {
@@ -91,7 +93,7 @@ public class ForgePlatformHelper implements IPlatformHelper {
 
     private static final String PROTOCOL_VERSION = "1";
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
-            new ResourceLocation(CropCritters.MOD_ID, "main"),
+            CropCritters.identifier("main"),
             () -> PROTOCOL_VERSION,
             PROTOCOL_VERSION::equals,
             PROTOCOL_VERSION::equals
@@ -195,5 +197,10 @@ public class ForgePlatformHelper implements IPlatformHelper {
     @Override
     public Path getConfigPath() {
         return net.minecraftforge.fml.loading.FMLPaths.CONFIGDIR.get();
+    }
+
+    @Override
+    public ServerPlayer getFakePlayer(ServerLevel level, GameProfile owner) {
+        return FakePlayerFactory.get(level, owner);
     }
 }

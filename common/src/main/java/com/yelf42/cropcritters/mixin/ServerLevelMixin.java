@@ -44,6 +44,8 @@ public abstract class ServerLevelMixin extends Level {
 
     @Inject(method = "tickChunk", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/GameRules;getInt(Lnet/minecraft/world/level/GameRules$Key;)I", shift = At.Shift.AFTER))
     public void injectFarmlandSnowFall(LevelChunk chunk, int randomTickSpeed, CallbackInfo ci) {
+        if (!CropCritters.CONFIG.snowImpact) return;
+
         ChunkPos chunkpos = chunk.getPos();
         int i = chunkpos.getMinBlockX();
         int j = chunkpos.getMinBlockZ();

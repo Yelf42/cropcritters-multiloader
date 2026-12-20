@@ -47,6 +47,7 @@ public class ModSounds {
     public static final SoundEvent ENTITY_CRITTER_SPIT = register("entity_critter_spit");
     public static final SoundEvent ENTITY_CRITTER_WATER = register("entity_critter_water");
     public static final SoundEvent ENTITY_CRITTER_EAT = register("entity_critter_eat");
+    public static final SoundEvent ENTITY_CRITTER_JINGLE = register("entity_critter_jingle");
 
     public static final SoundEvent POPPER_POD_POP = register("popper_pod_pop");
     public static final SoundEvent POPPER_POD_LAUNCH = register("popper_pod_launch");
