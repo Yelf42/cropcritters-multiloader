@@ -63,7 +63,6 @@ public class HarvestTargetWorkGoal extends TargetWorkGoal{
         }
     }
 
-    // TODO test
     private boolean tryUseBlock(ServerLevel level, BlockPos pos, BlockState state, ServerPlayer player) {
         BlockHitResult hitResult = new BlockHitResult(Vec3.atCenterOf(pos).add(0, 0.5, 0), Direction.UP, pos, false);
         ItemInteractionResult result = state.useItemOn(ItemStack.EMPTY, level, player, InteractionHand.MAIN_HAND, hitResult);
