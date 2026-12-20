@@ -97,6 +97,7 @@ public class DanceGoal extends Goal {
                         && !(entity instanceof GlowBerryCritterEntity)
                         && !alreadyBuffed.contains(entity.getUUID())
                         && entity.isTrusting()
+                        && entity.getTicksUntilCanWork() > BUFF_COOLDOWN
         );
     }
 
