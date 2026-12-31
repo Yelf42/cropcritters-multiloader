@@ -47,13 +47,16 @@ public abstract class CropBlockMixin {
                 && blockState.getBlock() instanceof CropBlock cropBlock) {
             BlockState soilCheck = serverLevel.getBlockState(pos.below());
             if (cropBlock.getAge(blockState) == cropBlock.getMaxAge()) {
-                BlockState degradeTo = FarmlandDegradationMapping.INSTANCE.getFarmlandDegradationMapping(soilCheck).orElse(null);
-
-                if (CropCritters.CONFIG.degradeFarmland && degradeTo != null && ((CropBlockAccessor)cropBlock).invokeCanSurvive(degradeTo, instance, pos)) {
-                    pushEntitiesUp(soilCheck, degradeTo, instance, pos.below());
-                    serverLevel.setBlock(pos.below(), degradeTo, Block.UPDATE_ALL);
+                boolean expected = instance.setBlock(pos, blockState, updateFlags);
+                if (expected && CropCritters.CONFIG.degradeFarmland) {
+                    BlockState degradeTo = FarmlandDegradationMapping.INSTANCE.getFarmlandDegradationMapping(soilCheck).orElse(null);
+                    BlockState maturedState = serverLevel.getBlockState(pos);
+                    if (degradeTo != null && FarmlandDegradationMapping.canSurviveOn(maturedState, serverLevel, pos, degradeTo)) {
+                        pushEntitiesUp(soilCheck, degradeTo, instance, pos.below());
+                        serverLevel.setBlock(pos.below(), degradeTo, Block.UPDATE_ALL);
+                    }
                 }
-                return instance.setBlock(pos, blockState, updateFlags);
+                return expected;
             }
 
             boolean expected = instance.setBlock(pos, blockState, updateFlags);
@@ -76,12 +79,14 @@ public abstract class CropBlockMixin {
     private void removeNutrientsAndSpawnCritters(BlockState state, ServerLevel world, BlockPos pos, RandomSource random, CallbackInfo ci) {
         if (state.getBlock() instanceof CropBlock cropBlock) {
             if (cropBlock.getAge(state) + 1 != cropBlock.getMaxAge()) return;
-            BlockState soilCheck = world.getBlockState(pos.below());
-            BlockState degradeTo = FarmlandDegradationMapping.INSTANCE.getFarmlandDegradationMapping(soilCheck).orElse(null);
-
-            if (CropCritters.CONFIG.degradeFarmland && degradeTo != null && ((CropBlockAccessor)cropBlock).invokeCanSurvive(degradeTo, world, pos)) {
-                pushEntitiesUp(soilCheck, degradeTo, world, pos.below());
-                world.setBlock(pos.below(), degradeTo, Block.UPDATE_ALL);
+            if (CropCritters.CONFIG.degradeFarmland) {
+                BlockState soilCheck = world.getBlockState(pos.below());
+                BlockState degradeTo = FarmlandDegradationMapping.INSTANCE.getFarmlandDegradationMapping(soilCheck).orElse(null);
+                BlockState maturedState = world.getBlockState(pos);
+                if (degradeTo != null && FarmlandDegradationMapping.canSurviveOn(maturedState, world, pos, degradeTo)) {
+                    pushEntitiesUp(soilCheck, degradeTo, world, pos.below());
+                    world.setBlock(pos.below(), degradeTo, Block.UPDATE_ALL);
+                }
             }
 
             if (CritterHelper.spawnCritter(world, state, random, pos)) return;
