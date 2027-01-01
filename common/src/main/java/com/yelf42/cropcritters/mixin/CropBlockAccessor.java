@@ -14,7 +14,4 @@ public interface CropBlockAccessor {
     @Invoker("mayPlaceOn")
     boolean invokeMayPlaceOn(BlockState floor, BlockGetter world, BlockPos pos);
 
-    @Invoker("canSurvive")
-    boolean invokeCanSurvive(BlockState state, LevelReader level, BlockPos pos);
-
 }
